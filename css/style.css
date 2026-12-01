@@ -268,13 +268,20 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
    ============================================================= */
 .band{
   position:relative; z-index:3; background:var(--acido); color:var(--negro);
-  min-height:min(72svh,620px); overflow:hidden;
-  display:flex; align-items:center; justify-content:center;
+  min-height:min(96svh,860px); overflow:hidden;
+  display:flex; align-items:flex-end; justify-content:center;
 }
 .band__mark{
-  position:relative; width:min(1080px,84vw); height:auto;
-  color:var(--negro); pointer-events:none;
+  position:absolute; top:44%; left:50%; width:min(1600px,132vw); height:auto;
+  transform:translate(-50%,-50%); color:rgba(11,11,10,.16); pointer-events:none;
 }
+/* la figura sangra por el borde inferior, como en la referencia */
+.band__shot{
+  position:relative; margin:0; width:min(330px,52vw); align-self:flex-end;
+  filter:drop-shadow(0 30px 40px rgba(11,11,10,.28));
+}
+.band__shot img{ width:100%; height:auto; display:block }
+@media (max-width:700px){ .band{ min-height:78svh } .band__shot{ width:min(260px,62vw) } }
 .band__cta{
   position:absolute; left:50%; bottom:clamp(26px,5vh,58px); transform:translateX(-50%);
   z-index:2; display:flex; align-items:center; gap:14px;
@@ -282,7 +289,6 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 }
 .band__cta i{ display:block; width:clamp(28px,5vw,66px); height:2px; background:currentColor }
 .band__cta:hover i{ width:clamp(40px,7vw,94px); transition:width .35s }
-@media (max-width:700px){ .band{ min-height:72svh } }
 
 /* =====================  REELS / CARRUSEL 3D  =====================
    Movimiento calcado de lolawilde.com: arco de 23 grados por tarjeta
