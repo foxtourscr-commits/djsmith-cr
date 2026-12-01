@@ -343,7 +343,8 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
   transition:transform .72s cubic-bezier(.22,.8,.26,1), opacity .72s;
   will-change:transform, opacity; cursor:pointer;
 }
-.card img{ width:100%; height:100%; object-fit:cover; pointer-events:none; -webkit-user-drag:none }
+.card img{ width:100%; height:100%; object-fit:cover; pointer-events:none; -webkit-user-drag:none;
+  filter:grayscale(var(--g,1)) contrast(calc(1 + var(--g,1)*.2)) }
 .deck__stage.is-drag{ cursor:grabbing }
 .deck__stage.is-drag .card{ transition:none }
 .card__shade{

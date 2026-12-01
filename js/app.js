@@ -436,11 +436,18 @@
       if (elNow) elNow.textContent = String(activo + 1).padStart(2, '0');
     }
 
+    var relojAuto = null;
     function ir(i) {
       var prev = activo;
       activo = ((i % total) + total) % total;
       if (prev !== activo) limpiar(prev);
       colocar();
+      // la del centro se carga sola, sin tener que pulsar
+      clearTimeout(relojAuto);
+      relojAuto = setTimeout(function () {
+        var r = stage.getBoundingClientRect();
+        if (r.top < window.innerHeight * .75 && r.bottom > 0 && Consent.permitido()) reproducir(activo);
+      }, 780);
     }
 
     document.addEventListener('keydown', function (e) {
@@ -487,11 +494,24 @@
 
     colocar();
     window.addEventListener('resize', colocar, { passive: true });
+
+    stage.style.setProperty('--g', 1);
     if (tieneGSAP && window.ScrollTrigger) {
       gsap.fromTo(stage, { opacity: 0, y: 40 }, {
         opacity: 1, y: 0, duration: 1, ease: 'power3.out',
         scrollTrigger: { trigger: stage, start: 'top 85%' }
       });
+      gsap.to(stage, {
+        '--g': 0, ease: 'none',
+        scrollTrigger: { trigger: stage, start: 'top 82%', end: 'center 56%', scrub: .6 }
+      });
+      // al entrar en pantalla se carga sola la del centro
+      ScrollTrigger.create({
+        trigger: stage, start: 'top 62%', once: true,
+        onEnter: function () { if (Consent.permitido()) reproducir(activo); }
+      });
+    } else {
+      stage.style.setProperty('--g', 0);
     }
   }
 
