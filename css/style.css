@@ -268,21 +268,12 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
    ============================================================= */
 .band{
   position:relative; z-index:3; background:var(--acido); color:var(--negro);
-  min-height:min(96svh,840px); overflow:hidden;
-  display:flex; align-items:flex-end; justify-content:center;
+  min-height:min(72svh,620px); overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
 }
 .band__mark{
-  position:absolute; top:46%; left:50%; width:min(1700px,142vw); height:auto;
-  transform:translate(-50%,-50%); color:rgba(11,11,10,.2); pointer-events:none;
-}
-.band__shot{
-  position:relative; margin:0; width:min(430px,62vw); align-self:flex-end;
-  filter:drop-shadow(0 34px 44px rgba(11,11,10,.3));
-}
-.band__shot img{
-  width:100%; height:auto; display:block;
-  -webkit-mask-image:linear-gradient(to bottom, #000 84%, transparent 100%);
-          mask-image:linear-gradient(to bottom, #000 84%, transparent 100%);
+  position:relative; width:min(1080px,84vw); height:auto;
+  color:var(--negro); pointer-events:none;
 }
 .band__cta{
   position:absolute; left:50%; bottom:clamp(26px,5vh,58px); transform:translateX(-50%);
