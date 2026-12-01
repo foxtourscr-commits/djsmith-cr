@@ -1,0 +1,725 @@
+/* =====================================================================
+   DJ SMITH — comportamiento del sitio
+   GSAP + ScrollTrigger + Lenis. Sin build, sin dependencias locales.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var $  = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var CFG = window.SMITH_CONFIG || {};
+  var tieneGSAP = typeof window.gsap !== 'undefined';
+  if (tieneGSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+  var suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ------------------------------------------------------------------
+     CONSENTIMIENTO (cookies de terceros)
+     ------------------------------------------------------------------ */
+  var Consent = (function () {
+    var LLAVE = 'smith_consent_v1';
+    var valor = null;
+    try { valor = localStorage.getItem(LLAVE); } catch (e) { valor = null; }
+    var sesion = false;              // permiso puntual, solo en esta visita
+
+    function guardar(v) {
+      valor = v;
+      try { localStorage.setItem(LLAVE, v); } catch (e) {}
+    }
+    return {
+      decidido: function () { return valor === 'todo' || valor === 'esencial'; },
+      permitido: function () { return valor === 'todo' || sesion; },
+      aceptar: function () { guardar('todo'); },
+      rechazar: function () { guardar('esencial'); },
+      permitirUnaVez: function () { sesion = true; }
+    };
+  })();
+
+  function initCookies(alAceptar) {
+    var caja = $('#cookies');
+    if (!caja) return;
+
+    function cerrar() {
+      caja.classList.remove('is-in');
+      setTimeout(function () { caja.hidden = true; }, 420);
+    }
+    function abrir() {
+      caja.hidden = false;
+      requestAnimationFrame(function () { caja.classList.add('is-in'); });
+    }
+    $('#cookiesOk').addEventListener('click', function () {
+      Consent.aceptar(); cerrar(); if (alAceptar) alAceptar();
+    });
+    $('#cookiesNo').addEventListener('click', function () {
+      Consent.rechazar(); cerrar();
+    });
+    var reabrir = $('#cookiesReopen');
+    if (reabrir) reabrir.addEventListener('click', abrir);
+
+    if (!Consent.decidido()) abrir();
+  }
+
+  /* ------------------------------------------------------------------
+     SCROLL SUAVE
+     ------------------------------------------------------------------ */
+  function initScroll() {
+    if (!suave || typeof window.Lenis === 'undefined') return null;
+    var lenis = new Lenis({ duration: 1.05, smoothWheel: true, touchMultiplier: 1.4 });
+    if (window.ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
+    if (tieneGSAP && gsap.ticker) {
+      gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(0);
+    }
+    return lenis;
+  }
+
+  /* ------------------------------------------------------------------
+     MIX DE ENTRADA (SoundCloud Widget API)
+     ------------------------------------------------------------------ */
+  var Mix = (function () {
+    var widget = null, listo = false, sonando = false;
+    var caja = $('#player'), frame = $('#scFrame'), btn = $('#playerBtn');
+
+    function montar() {
+      var mix = CFG.mixEntrada;
+      if (!mix || !mix.url || !frame || typeof window.SC === 'undefined') return false;
+      if (!Consent.permitido()) return false;
+      if (widget) return true;
+      frame.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(mix.url) +
+                  '&auto_play=false&hide_related=true&visual=false&show_comments=false&buying=false&sharing=false&download=false';
+      try { widget = SC.Widget(frame); } catch (e) { return false; }
+      widget.bind(SC.Widget.Events.READY, function () {
+        listo = true;
+        widget.setVolume(70);
+      });
+      widget.bind(SC.Widget.Events.PLAY,  function () { sonando = true;  marca(); });
+      widget.bind(SC.Widget.Events.PAUSE, function () { sonando = false; marca(); });
+      widget.bind(SC.Widget.Events.FINISH, function () { sonando = false; marca(); });
+      return true;
+    }
+    function marca() { if (caja) caja.classList.toggle('is-playing', sonando); }
+    function mostrar() {
+      if (!caja) return;
+      caja.hidden = false;
+      if (tieneGSAP) gsap.fromTo(caja, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' });
+    }
+    function arrancar() {
+      if (!montar()) return;
+      mostrar();
+      var go = function () { try { widget.play(); } catch (e) {} };
+      listo ? go() : setTimeout(go, 700);
+    }
+    function alternar() {
+      if (!widget) { arrancar(); return; }
+      try { sonando ? widget.pause() : widget.play(); } catch (e) {}
+    }
+    function pausar() { if (widget && sonando) { try { widget.pause(); } catch (e) {} } }
+
+    if (btn) btn.addEventListener('click', alternar);
+    var cerrar = $('#playerClose');
+    if (cerrar) cerrar.addEventListener('click', function () {
+      pausar();
+      if (caja) caja.hidden = true;
+    });
+
+    return { montar: montar, mostrar: mostrar, arrancar: arrancar, pausar: pausar, disponible: function(){ return !!CFG.mixEntrada; } };
+  })();
+
+  /* ------------------------------------------------------------------
+     PRELOADER + PUERTA DE ENTRADA
+     ------------------------------------------------------------------ */
+  function initLoader(hecho) {
+    var caja = $('#loader'), num = $('#loaderNum'), marca = $('#loaderWord .mark'), puerta = $('#loaderEnter');
+    document.body.classList.add('is-loading');
+    if (!caja) { document.body.classList.remove('is-loading'); hecho(false); return; }
+
+    var saliendo = false;
+    function salir(conSonido) {
+      if (saliendo) return;
+      saliendo = true;
+      if (conSonido) { Consent.permitirUnaVez(); Mix.arrancar(); }
+      document.body.classList.remove('is-loading');
+      if (tieneGSAP) {
+        gsap.to(caja, {
+          opacity: 0, duration: .7, ease: 'power2.inOut',
+          onComplete: function () { caja.style.display = 'none'; hecho(conSonido); }
+        });
+      } else { caja.style.display = 'none'; hecho(conSonido); }
+    }
+
+    var bSound = $('#enterSound'), bMute = $('#enterMute');
+    if (bSound) bSound.addEventListener('click', function () { salir(true); });
+    if (bMute)  bMute.addEventListener('click',  function () { salir(false); });
+
+    function abrirPuerta() {
+      if (!puerta) { salir(false); return; }
+      // sin mix configurado no ofrecemos "con sonido"
+      if (!Mix.disponible() && bSound) bSound.style.display = 'none';
+      puerta.hidden = false;
+      if (tieneGSAP) gsap.fromTo(puerta.children, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .08, ease: 'power3.out' });
+    }
+
+    var n = { v: 0 };
+    if (tieneGSAP) {
+      var tl = gsap.timeline();
+      tl.to(marca, { y: '0%', duration: 1.05, ease: 'power4.out' }, 0)
+        .to(n, {
+          v: 100, duration: 1.5, ease: 'power1.inOut',
+          onUpdate: function () { if (num) num.textContent = String(Math.round(n.v)).padStart(2, '0'); }
+        }, 0)
+        .add(abrirPuerta, '+=.15');
+    } else {
+      if (marca) marca.style.transform = 'none';
+      if (num) num.textContent = '100';
+      abrirPuerta();
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     HERO
+     ------------------------------------------------------------------ */
+  function heroIn() {
+    if (!tieneGSAP) { var m = $('#heroMark'); if (m) m.style.opacity = 1; return; }
+    var tl = gsap.timeline();
+    tl.fromTo('#heroMark', { opacity: 0, y: 70, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: 'power4.out' })
+      .fromTo('.hero__foot > *', { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .8, stagger: .12, ease: 'power3.out' }, .3)
+      .fromTo('.nav > *', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: .7, stagger: .08, ease: 'power3.out' }, .2);
+
+    if (window.ScrollTrigger) {
+      $$('[data-parallax]').forEach(function (el) {
+        var f = parseFloat(el.getAttribute('data-parallax')) || .1;
+        gsap.to(el, {
+          yPercent: f * 100, ease: 'none',
+          scrollTrigger: { trigger: el.closest('section') || el, start: 'top bottom', end: 'bottom top', scrub: true }
+        });
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     MARQUEE
+     ------------------------------------------------------------------ */
+  function initMarquee() {
+    var t = $('#marquee');
+    if (!t || !tieneGSAP) return;
+    t.innerHTML += t.innerHTML;
+    gsap.to(t, { xPercent: -50, duration: 26, ease: 'none', repeat: -1 });
+  }
+
+  /* ------------------------------------------------------------------
+     TEXTO PARTIDO (manifiesto)
+     ------------------------------------------------------------------ */
+  function initSplitText() {
+    $$('[data-split]').forEach(function (el) {
+      var palabras = el.textContent.trim().split(/\s+/);
+      el.innerHTML = palabras.map(function (p) {
+        return '<span class="w"><i>' + p + '</i></span>';
+      }).join(' ');
+      if (!tieneGSAP || !window.ScrollTrigger) {
+        $$('.w i', el).forEach(function (i) { i.style.transform = 'none'; });
+        return;
+      }
+      gsap.to($$('.w i', el), {
+        y: '0%', duration: .9, stagger: .022, ease: 'power4.out',
+        scrollTrigger: { trigger: el, start: 'top 82%' }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     CONTADORES
+     ------------------------------------------------------------------ */
+  function fmt(n) {
+    if (n >= 1000) {
+      var v = (n / 1000).toFixed(1).replace('.', ',');
+      if (v.slice(-2) === ',0') v = v.slice(0, -2);
+      return v + 'K';
+    }
+    return String(n);
+  }
+  function initCounters() {
+    $$('[data-count]').forEach(function (el) {
+      var fin = parseInt(el.getAttribute('data-count'), 10) || 0;
+      if (!tieneGSAP || !window.ScrollTrigger) { el.textContent = fmt(fin); return; }
+      var o = { v: 0 };
+      gsap.to(o, {
+        v: fin, duration: 1.8, ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 88%' },
+        onUpdate: function () { el.textContent = fmt(Math.round(o.v)); }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     COLOR AL HACER SCROLL
+     Las fotos entran en duotono y recuperan su color al pasar por
+     el viewport. Sin hover: automatico.
+     ------------------------------------------------------------------ */
+  function pintar(el, opciones) {
+    el.style.setProperty('--g', 1);
+    el.style.setProperty('--dt', .55);
+    if (!tieneGSAP || !window.ScrollTrigger) {
+      el.style.setProperty('--g', 0); el.style.setProperty('--dt', 0);
+      return;
+    }
+    var st = { trigger: el, start: 'top 86%', end: 'top 38%', scrub: .6 };
+    if (opciones && opciones.containerAnimation) {
+      st = { trigger: el, containerAnimation: opciones.containerAnimation, start: 'left 88%', end: 'center 58%', scrub: .6 };
+    }
+    gsap.to(el, { '--g': 0, '--dt': 0, ease: 'none', scrollTrigger: st });
+  }
+  function initColorScroll() {
+    $$('.shot').forEach(function (el) { pintar(el); });
+    $$('.sound__aside .cover').forEach(function (el) { pintar(el); });
+  }
+
+  /* ------------------------------------------------------------------
+     RUTA — scroll horizontal anclado
+     ------------------------------------------------------------------ */
+  function initRoute() {
+    var pin = $('#routePin'), track = $('#routeTrack');
+    if (!pin || !track) return;
+    if (!tieneGSAP || !window.ScrollTrigger || window.innerWidth < 880) {
+      track.style.overflowX = 'auto';
+      track.style.scrollSnapType = 'x mandatory';
+      track.style.paddingRight = '6vw';
+      var fs = $$('.stop figure', track);
+      fs.forEach(function (f) { f.style.setProperty('--g', 1); f.style.setProperty('--dt', .55); });
+      var pintarH = function () {
+        var w = track.clientWidth;
+        fs.forEach(function (f) {
+          var r = f.getBoundingClientRect(), tr = track.getBoundingClientRect();
+          var centro = r.left + r.width / 2 - tr.left;
+          var g = Math.max(0, Math.min(1, (centro - w * 0.45) / (w * 0.5)));
+          f.style.setProperty('--g', g.toFixed(3));
+          f.style.setProperty('--dt', (g * 0.55).toFixed(3));
+        });
+      };
+      track.addEventListener('scroll', pintarH, { passive: true });
+      pintarH();
+      return;
+    }
+    var figuras = $$('.stop figure', track);
+    figuras.forEach(function (f) {
+      f.style.setProperty('--g', 1);
+      f.style.setProperty('--dt', .55);
+    });
+
+    // El color no depende del scroll vertical sino de donde esta cada foto
+    // en pantalla mientras la ruta se desplaza de lado.
+    function pintarRuta() {
+      var w = window.innerWidth;
+      figuras.forEach(function (f) {
+        var r = f.getBoundingClientRect();
+        var centro = r.left + r.width / 2;
+        // 1 (gris) cuando entra por la derecha, 0 (color) al llegar al centro
+        var t = (centro - w * 0.52) / (w * 0.46);
+        var g = Math.max(0, Math.min(1, t));
+        f.style.setProperty('--g', g.toFixed(3));
+        f.style.setProperty('--dt', (g * 0.55).toFixed(3));
+      });
+    }
+
+    var largo = function () { return track.scrollWidth - window.innerWidth + (window.innerWidth * .08); };
+    gsap.to(track, {
+      x: function () { return -largo(); },
+      ease: 'none',
+      scrollTrigger: {
+        trigger: pin, start: 'top top',
+        end: function () { return '+=' + largo(); },
+        pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
+        onUpdate: pintarRuta, onRefresh: pintarRuta
+      }
+    });
+    pintarRuta();
+  }
+
+  /* ------------------------------------------------------------------
+     CARRUSEL DE REELS (coverflow 3D)
+     ------------------------------------------------------------------ */
+  function initDeck() {
+    var stage = $('#deckStage');
+    var reels = window.SMITH_REELS || [];
+    if (!stage || !reels.length) return;
+
+    var total = reels.length, activo = 0, tarjetas = [];
+    var elNow = $('#deckNow'), elTotal = $('#deckTotal');
+    if (elTotal) elTotal.textContent = String(total).padStart(2, '0');
+
+    reels.forEach(function (r, i) {
+      var c = document.createElement('figure');
+      c.className = 'card';
+      c.innerHTML =
+        '<img src="img/reels/' + r.code + '.webp" alt="' + (r.titulo || 'Reel de DJ Smith') + '" loading="lazy">' +
+        '<div class="card__shade"></div>' +
+        '<span class="card__no">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<button class="card__play" type="button">▶ Ver el reel</button>' +
+        '<h3 class="card__title">' + (r.titulo || '') + '</h3>';
+      stage.appendChild(c);
+      tarjetas.push(c);
+
+      c.addEventListener('click', function (e) {
+        if (i !== activo) { ir(i); return; }
+        if (e.target.closest('.card__play')) reproducir(i);
+      });
+    });
+
+    function limpiar(i) {
+      var c = tarjetas[i];
+      if (!c) return;
+      var f = $('iframe', c), g = $('.card__gate', c);
+      if (f) f.remove();
+      if (g) g.remove();
+      var p = $('.card__play', c);
+      if (p) p.style.display = '';
+    }
+
+    function reproducir(i) {
+      var c = tarjetas[i], r = reels[i];
+      if (!c || $('iframe', c)) return;
+      if (!Consent.permitido()) {
+        if ($('.card__gate', c)) return;
+        var gate = document.createElement('div');
+        gate.className = 'card__gate';
+        gate.innerHTML = '<p>Instagram necesita cargar su reproductor y sus cookies.</p>' +
+                         '<button type="button">Cargar este reel</button>';
+        gate.querySelector('button').addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          Consent.permitirUnaVez();
+          gate.remove();
+          reproducir(i);
+        });
+        c.appendChild(gate);
+        return;
+      }
+      Mix.pausar();
+      var f = document.createElement('iframe');
+      f.src = 'https://www.instagram.com/reel/' + r.code + '/embed/';
+      f.setAttribute('allowtransparency', 'true');
+      f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+      f.setAttribute('title', r.titulo || 'Reel de DJ Smith');
+      c.appendChild(f);
+      var p = $('.card__play', c);
+      if (p) p.style.display = 'none';
+    }
+
+    // Geometria calcada de lolawilde.com: cilindro de radio R, 23 grados
+    // por tarjeta, 30px extra de profundidad por paso. Sin escala.
+    var PASO = 23, Z_EXTRA = 30;
+    function radio() {
+      var w = stage.clientWidth || window.innerWidth;
+      return Math.max(430, Math.min(820, w * 0.81));
+    }
+
+    function colocar(frac) {
+      var R = radio();
+      var base = activo + (frac || 0);
+      tarjetas.forEach(function (c, i) {
+        var o = i - base;
+        if (o > total / 2) o -= total;
+        if (o < -total / 2) o += total;
+        var a = Math.abs(Math.round(o));
+        var ang = PASO * o, rad = ang * Math.PI / 180;
+        var x = R * Math.sin(rad);
+        var z = R * (Math.cos(rad) - 1) - Z_EXTRA * a;
+
+        c.style.transform =
+          'translate(-50%,-50%) translate3d(' + x.toFixed(1) + 'px,0,' + z.toFixed(1) + 'px) ' +
+          'rotateY(' + ang.toFixed(1) + 'deg)';
+        c.style.opacity = a <= 2 ? '1' : (a === 3 ? '.5' : '0');
+        c.style.pointerEvents = a >= 4 ? 'none' : 'auto';
+        c.style.zIndex = String(100 - a * 10);
+        c.classList.toggle('is-active', Math.abs(o) < .5);
+      });
+      if (elNow) elNow.textContent = String(activo + 1).padStart(2, '0');
+    }
+
+    function ir(i) {
+      var prev = activo;
+      activo = ((i % total) + total) % total;
+      if (prev !== activo) limpiar(prev);
+      colocar();
+    }
+
+    document.addEventListener('keydown', function (e) {
+      var r = stage.getBoundingClientRect();
+      if (r.top > window.innerHeight * .8 || r.bottom < window.innerHeight * .2) return;
+      if (e.key === 'ArrowLeft')  ir(activo - 1);
+      if (e.key === 'ArrowRight') ir(activo + 1);
+    });
+
+    // ---- arrastre: mouse, dedo y lapiz, con avance en vivo ----
+    var x0 = null, frac = 0, movido = false;
+    function paso() { return Math.max(120, radio() * Math.sin(PASO * Math.PI / 180)); }
+
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('iframe')) return;
+      x0 = e.clientX; frac = 0; movido = false;
+      stage.classList.add('is-drag');
+      stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (x0 === null) return;
+      var d = e.clientX - x0;
+      if (Math.abs(d) > 4) movido = true;
+      frac = -d / paso();
+      colocar(frac);
+    });
+    function soltar() {
+      if (x0 === null) return;
+      x0 = null;
+      stage.classList.remove('is-drag');
+      var destino = Math.round(activo + frac);
+      frac = 0;
+      if (destino !== activo) ir(destino); else colocar();
+      setTimeout(function () { movido = false; }, 40);
+    }
+    stage.addEventListener('pointerup', soltar);
+    stage.addEventListener('pointercancel', soltar);
+    stage.addEventListener('pointerleave', soltar);
+
+    // un clic que en realidad fue un arrastre no debe abrir nada
+    stage.addEventListener('click', function (e) {
+      if (movido) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+
+    colocar();
+    window.addEventListener('resize', colocar, { passive: true });
+    if (tieneGSAP && window.ScrollTrigger) {
+      gsap.fromTo(stage, { opacity: 0, y: 40 }, {
+        opacity: 1, y: 0, duration: 1, ease: 'power3.out',
+        scrollTrigger: { trigger: stage, start: 'top 85%' }
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     REVEALS GENERICOS
+     ------------------------------------------------------------------ */
+  function initReveals() {
+    if (!tieneGSAP || !window.ScrollTrigger) return;
+    $$('.sect__head, .figures__grid, .manifesto__sign, .book__form, .wa, .sound__aside, .agenda__list').forEach(function (el) {
+      gsap.fromTo(el, { y: 44, opacity: 0 }, {
+        y: 0, opacity: 1, duration: .9, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%' }
+      });
+    });
+    $$('.book__title .rev').forEach(function (el, i) {
+      gsap.fromTo(el, { y: '100%', opacity: 0 }, {
+        y: '0%', opacity: 1, duration: .9, delay: i * .07, ease: 'power4.out',
+        scrollTrigger: { trigger: '.book__title', start: 'top 85%' }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     NAV + CURSOR
+     ------------------------------------------------------------------ */
+  function initNav(lenis) {
+    $$('a[href^="#"]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var id = a.getAttribute('href');
+        if (!id || id === '#') return;
+        var t = document.querySelector(id);
+        if (!t) return;
+        e.preventDefault();
+        if (lenis) lenis.scrollTo(t, { offset: -10, duration: 1.1 });
+        else t.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    var y = $('#year');
+    if (y) y.textContent = new Date().getFullYear();
+
+    var nav = $('#nav'), ultimo = 0;
+    if (nav) {
+      window.addEventListener('scroll', function () {
+        var v = window.scrollY || 0;
+        if (v > 160 && v > ultimo + 6) nav.classList.add('is-hidden');
+        else if (v < ultimo - 6 || v < 160) nav.classList.remove('is-hidden');
+        ultimo = v;
+      }, { passive: true });
+    }
+  }
+
+  function initCursor() {
+    var c = $('#cursor'), l = $('#cursorLabel');
+    if (!c || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    var x = 0, y = 0, cx = 0, cy = 0;
+    window.addEventListener('mousemove', function (e) { x = e.clientX; y = e.clientY; });
+    (function loop() {
+      cx += (x - cx) * .2; cy += (y - cy) * .2;
+      c.style.transform = 'translate(' + cx + 'px,' + cy + 'px) translate(-50%,-50%)';
+      requestAnimationFrame(loop);
+    })();
+    $$('[data-cursor]').forEach(function (el) {
+      el.addEventListener('mouseenter', function () {
+        c.classList.add('is-big');
+        if (l) l.textContent = el.getAttribute('data-cursor');
+      });
+      el.addEventListener('mouseleave', function () {
+        c.classList.remove('is-big');
+        if (l) l.textContent = '';
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     DATOS (Supabase con respaldo local)
+     ------------------------------------------------------------------ */
+  var sb = null;
+  function initDB() {
+    if (!CFG.supabaseUrl || !CFG.supabaseKey || typeof window.supabase === 'undefined') return null;
+    try { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey); } catch (e) { sb = null; }
+    return sb;
+  }
+  function fetchTable(tabla, orden) {
+    if (!sb) return Promise.resolve(null);
+    var q = sb.from(tabla).select('*');
+    if (orden) q = q.order(orden.col, { ascending: orden.asc !== false });
+    return q.then(function (r) { return (r && !r.error && r.data && r.data.length) ? r.data : null; })
+            .catch(function () { return null; });
+  }
+
+  function renderMixes(lista) {
+    var caja = $('#soundList');
+    if (!caja) return;
+    caja.setAttribute('data-state', 'listo');
+    caja.innerHTML = lista.map(function (m, i) {
+      var plays = m.plays ? '<span class="track__plays">' + fmt(m.plays) + ' plays</span>' : '<span class="track__plays"></span>';
+      var href = m.url || 'https://soundcloud.com/djsmith_cr';
+      return '<a class="track" href="' + href + '" target="_blank" rel="noopener" data-cursor="escuchar">' +
+               '<span class="track__no">' + String(i + 1).padStart(2, '0') + '</span>' +
+               '<span class="track__name">' + m.titulo +
+                 '<em class="track__desc">' + (m.descripcion || '') + '</em>' +
+               '</span>' + plays +
+             '</a>';
+    }).join('');
+    initCursorOn(caja);
+  }
+
+  function renderShows(lista) {
+    var caja = $('#agendaList');
+    if (!caja) return;
+    caja.setAttribute('data-state', 'listo');
+    if (!lista || !lista.length) {
+      caja.innerHTML =
+        '<div class="agenda__empty">' +
+          '<p>Las próximas fechas se publican acá en cuanto se confirman. ' +
+             'Si querés reservar una, escribí directo.</p>' +
+          '<a class="link-ext" href="https://wa.me/' + (CFG.whatsapp || '') + '" target="_blank" rel="noopener">Consultar disponibilidad ↗</a>' +
+        '</div>';
+      return;
+    }
+    caja.innerHTML = lista.map(function (s) {
+      var f = s.fecha ? new Date(s.fecha + 'T00:00:00') : null;
+      var txt = f ? f.toLocaleDateString('es-CR', { day: '2-digit', month: 'long' }) : (s.fecha_texto || '');
+      return '<div class="show">' +
+               '<span class="show__date">' + txt + '</span>' +
+               '<span class="show__venue">' + (s.venue || '') +
+                 '<em class="show__city">' + (s.ciudad || '') + '</em>' +
+               '</span>' +
+               '<span class="show__tag">' + (s.estado || 'Confirmado') + '</span>' +
+             '</div>';
+    }).join('');
+  }
+
+  function initCursorOn(scope) {
+    var c = $('#cursor'), l = $('#cursorLabel');
+    if (!c) return;
+    $$('[data-cursor]', scope).forEach(function (el) {
+      el.addEventListener('mouseenter', function () {
+        c.classList.add('is-big');
+        if (l) l.textContent = el.getAttribute('data-cursor');
+      });
+      el.addEventListener('mouseleave', function () {
+        c.classList.remove('is-big');
+        if (l) l.textContent = '';
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     FORMULARIO
+     ------------------------------------------------------------------ */
+  function initForm() {
+    var f = $('#bookForm'), msg = $('#bookMsg');
+    if (!f) return;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = {};
+      new FormData(f).forEach(function (v, k) { d[k] = String(v).trim(); });
+      if (!d.nombre || !d.contacto) {
+        msg.textContent = 'Falta el nombre o el contacto.';
+        return;
+      }
+      var btn = $('.btn', f);
+      btn.setAttribute('disabled', 'disabled');
+      msg.textContent = 'Enviando…';
+
+      function porWhatsApp() {
+        var t = 'Hola Smith, soy ' + d.nombre + '. Quiero consultar por una fecha' +
+                (d.fecha ? ' el ' + d.fecha : '') + (d.lugar ? ' en ' + d.lugar : '') +
+                '. Tipo de evento: ' + (d.tipo || 'por definir') + '.' +
+                (d.mensaje ? ' ' + d.mensaje : '') + ' Mi contacto: ' + d.contacto + '.';
+        window.open('https://wa.me/' + (CFG.whatsapp || '') + '?text=' + encodeURIComponent(t), '_blank');
+        msg.textContent = 'Te abrimos WhatsApp con el mensaje listo.';
+        btn.removeAttribute('disabled');
+      }
+
+      if (!sb) { porWhatsApp(); return; }
+      sb.from('contrataciones').insert([d])
+        .then(function (r) {
+          if (r && r.error) { porWhatsApp(); return; }
+          f.reset();
+          msg.textContent = '¡Listo! Smith te contesta directo al contacto que dejaste.';
+          btn.removeAttribute('disabled');
+        })
+        .catch(porWhatsApp);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     ARRANQUE
+     ------------------------------------------------------------------ */
+  function boot() {
+    var lenis = initScroll();
+    var SEED = window.SMITH_SEED || { mixes: [], shows: [] };
+
+    initCookies(function () {
+      // si acepta despues de entrar, dejamos el mix disponible
+      Mix.montar();
+    });
+
+    // si ya hay permiso guardado, el reproductor se arma durante el preloader
+    // para que al pulsar "entrar con sonido" suene de inmediato
+    Mix.montar();
+
+    initDB();
+    renderMixes(SEED.mixes);
+    renderShows(SEED.shows);
+    if (sb) {
+      fetchTable('mixes', { col: 'orden', asc: true }).then(function (d) { if (d) renderMixes(d); });
+      fetchTable('shows', { col: 'fecha', asc: true }).then(function (d) { if (d) renderShows(d); });
+    }
+
+    initMarquee();
+    initSplitText();
+    initCounters();
+    initColorScroll();
+    initRoute();
+    initDeck();
+    initReveals();
+    initNav(lenis);
+    initCursor();
+    initForm();
+
+    initLoader(function () {
+      heroIn();
+      if (window.ScrollTrigger) setTimeout(function () { ScrollTrigger.refresh(); }, 240);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
