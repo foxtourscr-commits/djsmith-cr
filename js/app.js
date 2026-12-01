@@ -540,16 +540,34 @@
       return;
     }
     var tramos = [[80, 46], [68, 36], [56, 26]];
+    var orden = [1, 0, 2];   // entra primero la del centro
     figs.forEach(function (f, i) {
       var t = tramos[i] || tramos[0];
+      var img = $('img', f);
+
+      // entrada: se levantan desde el borde inferior
+      gsap.fromTo(f,
+        { clipPath: 'inset(100% 0% 0% 0%)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)', duration: 1.25, ease: 'power3.inOut',
+          delay: orden.indexOf(i) * .16,
+          scrollTrigger: { trigger: banda, start: 'top 78%' }
+        });
+
+      // de gris a color, cada una en su tramo
       gsap.to(f, {
         '--g': 0, ease: 'none',
         scrollTrigger: { trigger: banda, start: 'top ' + t[0] + '%', end: 'top ' + t[1] + '%', scrub: .6 }
       });
-      gsap.fromTo(f, { yPercent: 5 + i * 3 }, {
-        yPercent: -(3 + i * 2), ease: 'none',
-        scrollTrigger: { trigger: banda, start: 'top bottom', end: 'bottom top', scrub: true }
-      });
+
+      // el parallax va en la foto, no en la figura: la figura ya respira
+      // con su propia animacion y las dos se pisarian
+      if (img) {
+        gsap.fromTo(img, { yPercent: 4 + i * 3 }, {
+          yPercent: -(3 + i * 2), ease: 'none',
+          scrollTrigger: { trigger: banda, start: 'top bottom', end: 'bottom top', scrub: true }
+        });
+      }
     });
   }
 

@@ -309,10 +309,17 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 .band__fig{
   position:relative; margin:0; flex:none;
   filter:drop-shadow(0 26px 36px rgba(11,11,10,.24));
-  will-change:transform;
+  will-change:transform, clip-path;
+  animation:flota 7s ease-in-out infinite alternate;
 }
+/* respiracion propia para que no parezcan recortes pegados */
+@keyframes flota{ from{ transform:translateY(0) } to{ transform:translateY(-10px) } }
+.band__fig--a{ animation-duration:6.2s; animation-delay:-1.4s }
+.band__fig--b{ animation-duration:8.1s }
+.band__fig--c{ animation-duration:6.8s; animation-delay:-3.1s }
+@media (prefers-reduced-motion:reduce){ .band__fig{ animation:none } }
 .band__fig img{
-  height:100%; width:auto; display:block;
+  height:100%; width:auto; display:block; will-change:transform;
   filter:grayscale(var(--g,1)) contrast(calc(1 + var(--g,1)*.25));
 }
 .band__fig--a{ height:72%; margin-bottom:-10%; z-index:1 }
