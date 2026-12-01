@@ -548,6 +548,15 @@
      GALERIA — cada pieza se destapa de abajo hacia arriba y la foto
      viaja dentro de su marco mientras se pasa por encima.
      ------------------------------------------------------------------ */
+  function initFondoClaro() {
+    var img = $('.light__bg img');
+    if (!img || !tieneGSAP || !window.ScrollTrigger) return;
+    gsap.fromTo(img, { yPercent: -7 }, {
+      yPercent: 7, ease: 'none',
+      scrollTrigger: { trigger: '.light', start: 'top bottom', end: 'bottom top', scrub: .5 }
+    });
+  }
+
   function initGaleria() {
     var rejilla = $('#galleryGrid');
     if (!rejilla) return;
@@ -792,6 +801,7 @@
     initDeck();
     initBanda();
     initGaleria();
+    initFondoClaro();
     initReveals();
     initNav(lenis);
     initCursor();
