@@ -38,9 +38,9 @@
   <div class="loader__enter" id="loaderEnter" hidden>
     <button class="enter enter--sound" id="enterSound" type="button">
       <span class="enter__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      Entrar
+      <span data-t="entrar">Entrar</span>
     </button>
-    <button class="enter enter--mute" id="enterMute" type="button">Entrar sin sonido</button>
+    <button class="enter enter--mute" id="enterMute" type="button" data-t="entrarMudo">Entrar sin sonido</button>
   </div>
 </div>
 
@@ -53,13 +53,14 @@
     <span class="vh">DJ Smith — inicio</span>
   </a>
   <nav class="nav__links" aria-label="Principal">
-    <a href="#ruta">Ruta</a>
-    <a href="#reels">Reels</a>
-    <a href="#sonido">Sonido</a>
-    <a href="#agenda">Agenda</a>
-    <a href="#galeria">Galería</a>
+    <a href="#ruta" data-t="navRuta">Ruta</a>
+    <a href="#reels" data-t="navReels">Reels</a>
+    <a href="#sonido" data-t="navSonido">Sonido</a>
+    <a href="#agenda" data-t="navAgenda">Agenda</a>
+    <a href="#galeria" data-t="navGaleria">Galería</a>
   </nav>
-  <a class="nav__cta" href="#contrataciones" data-cursor="escribir">Contrataciones</a>
+  <button class="nav__lang" id="langBtn" type="button" aria-label="Language / Idioma"><span id="langNow">EN</span></button>
+  <a class="nav__cta" href="#contrataciones" data-cursor="escribir" data-t="navContrat">Contrataciones</a>
 </header>
 
 <main id="top">
@@ -79,8 +80,8 @@
   </div>
 
   <div class="hero__foot">
-    <div class="hero__scroll"><span></span>Bajá el volumen del mundo</div>
-    <div class="hero__stat"><strong>64.9K</strong><small>TikTok</small></div>
+    <div class="hero__scroll"><span></span><em data-t="heroScroll">Bajá el volumen del mundo</em></div>
+    <div class="hero__stat"><strong>64.9K</strong><small data-t="heroStat">TikTok</small></div>
   </div>
 </section>
 
@@ -96,7 +97,7 @@
 <!-- ======================= BLOQUE CLARO: manifiesto + cifras ======================= -->
 <div class="light">
   <section class="manifesto" id="manifiesto">
-    <p class="manifesto__text" data-split>
+    <p class="manifesto__text" data-split data-t="manifiesto">
       No pincho playlists. Selecciono. Tengo el archivo del dancehall en la cabeza —
       del Passa Passa de los 2000 al basshall de hoy — y lo suelto según lo que pida
       la pista, no según lo que pida el algoritmo.
@@ -106,12 +107,12 @@
 
   <section class="figures" id="cifras">
     <div class="figures__grid">
-      <div class="fig"><b data-count="64900">0</b><span>seguidores en TikTok</span></div>
-      <div class="fig"><b data-count="871500">0</b><span>me gusta acumulados</span></div>
-      <div class="fig"><b data-count="204000">0</b><span>reproducciones de "Turn Up"</span></div>
-      <div class="fig"><b data-count="12600">0</b><span>seguidores en Instagram</span></div>
+      <div class="fig"><b data-count="64900">0</b><span data-t="figTikTok">seguidores en TikTok</span></div>
+      <div class="fig"><b data-count="871500">0</b><span data-t="figLikes">me gusta acumulados</span></div>
+      <div class="fig"><b data-count="204000">0</b><span data-t="figPlays">reproducciones de "Turn Up"</span></div>
+      <div class="fig"><b data-count="12600">0</b><span data-t="figIG">seguidores en Instagram</span></div>
     </div>
-    <p class="figures__note">Alcance propio. La convocatoria no depende del flyer del promotor.</p>
+    <p class="figures__note" data-t="figNota">Alcance propio. La convocatoria no depende del flyer del promotor.</p>
   </section>
 </div>
 
@@ -119,65 +120,65 @@
 <section class="route" id="ruta">
   <div class="route__pin" id="routePin">
     <div class="route__head">
-      <h2>La ruta</h2>
-      <p>De un controlador en la sala a las cabinas del circuito tico.</p>
+      <h2 data-t="rutaTitulo">La ruta</h2>
+      <p data-t="rutaBajada">De un controlador en la sala a las cabinas del circuito tico.</p>
     </div>
     <div class="route__track" id="routeTrack">
 
       <article class="stop">
         <span class="stop__no">01</span>
         <figure><img src="img/origen.webp?v=2" alt="DJ Smith en sus inicios con un controlador en casa" loading="lazy" width="820" height="1093"></figure>
-        <h3>Los inicios</h3>
-        <p>Controlador, cuarto, horas. Ahí se construyó el repertorio que todavía sostiene cada set.</p>
+        <h3 data-t="stop1t">Los inicios</h3>
+        <p data-t="stop1p">Controlador, cuarto, horas. Ahí se construyó el repertorio que todavía sostiene cada set.</p>
       </article>
 
       <article class="stop">
         <span class="stop__no">02</span>
         <figure><img src="img/escaleras.webp?v=2" alt="DJ Smith sentado en una escalera azul de noche" loading="lazy" width="810" height="1080"></figure>
-        <h3>El archivo, publicado</h3>
-        <p>Turn Up, Kill The Pitch y 4nicate: las mixtapes que lo pusieron en el mapa fuera de la cabina. "Turn Up" pasó las 204 mil reproducciones.</p>
+        <h3 data-t="stop2t">El archivo, publicado</h3>
+        <p data-t="stop2p">Turn Up, Kill The Pitch y 4nicate: las mixtapes que lo pusieron en el mapa fuera de la cabina. "Turn Up" pasó las 204 mil reproducciones.</p>
       </article>
 
       <article class="stop">
         <span class="stop__no">03</span>
         <figure><img src="img/cabina-azul.webp?v=2" alt="DJ Smith en los CDJs bajo luz roja" loading="lazy" width="900" height="1200"></figure>
-        <h3>La Cali</h3>
-        <p>Mercado La California, La Concha de la Lora, El Mercadito, La Finca. El circuito josefino que hizo el nombre.</p>
+        <h3 data-t="stop3t">La Cali</h3>
+        <p data-t="stop3p">Mercado La California, La Concha de la Lora, El Mercadito, La Finca. El circuito josefino que hizo el nombre.</p>
       </article>
 
       <article class="stop">
         <span class="stop__no">04</span>
         <figure><img src="img/cabina-smith.webp?v=2" alt="Cabina de DJ Smith con su nombre proyectado" loading="lazy" width="900" height="1200"></figure>
-        <h3>Nombre propio</h3>
-        <p>Deja de ser el DJ de la noche y pasa a ser el motivo de la noche. El nombre en el flyer, no en la letra chica.</p>
+        <h3 data-t="stop4t">Nombre propio</h3>
+        <p data-t="stop4p">Deja de ser el DJ de la noche y pasa a ser el motivo de la noche. El nombre en el flyer, no en la letra chica.</p>
       </article>
 
       <article class="stop">
         <span class="stop__no">05</span>
         <figure><img src="img/flyer-bashment.webp?v=2" alt="Flyer de Bashment Party en Casa Félix" loading="lazy" width="800" height="1000"></figure>
-        <h3>Bashment Party</h3>
-        <p>Hip hop y dancehall toda la noche en Casa Félix, junto a Kurizzian GG. Fiesta con marca propia.</p>
+        <h3 data-t="stop5t">Bashment Party</h3>
+        <p data-t="stop5p">Hip hop y dancehall toda la noche en Casa Félix, junto a Kurizzian GG. Fiesta con marca propia.</p>
       </article>
 
       <article class="stop">
         <span class="stop__no">06</span>
         <figure><img src="img/flyer-shakeit.webp?v=2" alt="Flyer de Shake It, Jueves de Corona" loading="lazy" width="720" height="900"></figure>
-        <h3>Shake It</h3>
-        <p>Jueves de Corona, cartel fijo con Fayrose, 4BES y Empress. La noche que se repite.</p>
+        <h3 data-t="stop6t">Shake It</h3>
+        <p data-t="stop6p">Jueves de Corona, cartel fijo con Fayrose, 4BES y Empress. La noche que se repite.</p>
       </article>
 
       <article class="stop">
         <span class="stop__no">07</span>
         <figure><img src="img/flyer-dancehall.webp?v=2" alt="Flyer de fiesta de dancehall con DJ Smith en el cartel" loading="lazy" width="648" height="810"></figure>
-        <h3>Circuito dancehall</h3>
-        <p>Carteles compartidos con la camada que está empujando el dancehall tico ahora mismo.</p>
+        <h3 data-t="stop7t">Circuito dancehall</h3>
+        <p data-t="stop7p">Carteles compartidos con la camada que está empujando el dancehall tico ahora mismo.</p>
       </article>
 
-      <article class="stop stop--wide">
+      <article class="stop">
         <span class="stop__no">08</span>
-        <figure><img src="img/pista.webp?v=2" alt="La cabina y la pista bajo luz roja" loading="lazy" width="1800" height="1011"></figure>
-        <h3>Hoy</h3>
-        <p>Agenda semanal propia, mientras el dancehall internacional —Kybba, Busy Signal, Mr. Vegas— sigue aterrizando en el país.</p>
+        <figure><img src="img/pista.webp?v=3" alt="La cabina y la pista bajo luz roja" loading="lazy" width="900" height="1200"></figure>
+        <h3 data-t="stop8t">Hoy</h3>
+        <p data-t="stop8p">Agenda semanal propia, mientras el dancehall internacional —Kybba, Busy Signal, Mr. Vegas— sigue aterrizando en el país.</p>
       </article>
 
     </div>
@@ -186,30 +187,30 @@
 
 <!-- ======================= BANDA DE COLOR ======================= -->
 <section class="band" id="banda" aria-label="DJ Smith">
-  <figure class="band__shot"><img src="img/smith-recorte.webp?v=2" alt="DJ Smith de cuerpo entero" loading="lazy" width="660" height="1224"></figure>
+  <div class="band__trio">
+    <figure class="band__fig band__fig--a"><img src="img/smith-fig3.webp?v=3" alt="DJ Smith de perfil" loading="lazy" width="620" height="1209"></figure>
+    <figure class="band__fig band__fig--b"><img src="img/smith-fig1.webp?v=3" alt="DJ Smith de cuerpo entero" loading="lazy" width="660" height="2098"></figure>
+    <figure class="band__fig band__fig--c"><img src="img/smith-fig2.webp?v=3" alt="DJ Smith señalando a cámara" loading="lazy" width="620" height="1573"></figure>
+  </div>
   <a class="band__cta" href="#sonido"><i></i><span>Escuchar</span><i></i></a>
 </section>
 
 <!-- ======================= REELS ======================= -->
 <section class="reels" id="reels">
   <div class="sect__head">
-    <h2>En movimiento</h2>
-    <span class="sect__note"><em>Reels de Instagram</em></span>
+    <h2 data-t="reelsTitulo">En movimiento</h2>
+    <span class="sect__note"><em data-t="reelsNota">Reels de Instagram</em></span>
   </div>
 
   <div class="deck" id="deck">
     <div class="deck__stage" id="deckStage"></div>
-    <div class="deck__nav">
-      <span class="deck__count"><b id="deckNow">01</b> / <span id="deckTotal">08</span></span>
-      <span class="deck__hint">Arrastrá para pasar</span>
-    </div>
   </div>
 </section>
 
 <!-- ======================= SONIDO ======================= -->
 <section class="sound" id="sonido">
   <div class="sect__head">
-    <h2>El sonido</h2>
+    <h2 data-t="sonidoTitulo">El sonido</h2>
     <a class="link-ext" href="https://soundcloud.com/djsmith_cr" target="_blank" rel="noopener" data-cursor="escuchar">SoundCloud ↗</a>
   </div>
   <div class="sound__wrap">
@@ -218,8 +219,8 @@
     </div>
     <aside class="sound__aside">
       <figure class="cover"><img src="img/release.webp?v=2" alt="Portada de una mixtape de DJ Smith" loading="lazy" width="720" height="720"></figure>
-      <p><em>Mixtape.</em> Selección propia, mezclada de corrido. No es un disco de estudio ni un video: es una hora de pista seguida.</p>
-      <a class="link-ext" href="https://soundcloud.com/djsmith_cr" target="_blank" rel="noopener" data-cursor="escuchar">Escuchar las mixtapes ↗</a>
+      <p><em data-t="mixtapeEt">Mixtape.</em> <span data-t="mixtapeTxt">Selección propia, mezclada de corrido. No es un disco de estudio ni un video: es una hora de pista seguida.</span></p>
+      <a class="link-ext" href="https://soundcloud.com/djsmith_cr" target="_blank" rel="noopener" data-cursor="escuchar" data-t="escucharMix">Escuchar las mixtapes ↗</a>
     </aside>
   </div>
 </section>
@@ -227,8 +228,8 @@
 <!-- ======================= AGENDA ======================= -->
 <section class="agenda" id="agenda">
   <div class="sect__head">
-    <h2>Agenda</h2>
-    <span class="sect__note"><em>Actualizada semanalmente</em></span>
+    <h2 data-t="agendaTitulo">Agenda</h2>
+    <span class="sect__note"><em data-t="agendaNota">Actualizada semanalmente</em></span>
   </div>
   <div class="agenda__list" id="agendaList" data-state="loading">
     <div class="skel skel--row"></div><div class="skel skel--row"></div>
@@ -237,45 +238,45 @@
 
 <!-- ======================= GALERÍA ======================= -->
 <section class="gallery" id="galeria">
-  <div class="sect__head"><h2>En cabina y en la calle</h2></div>
+  <div class="sect__head"><h2 data-t="galeriaTitulo">En cabina y en la calle</h2></div>
   <div class="gallery__grid" id="galleryGrid">
     <figure class="shot" data-parallax="0.08"><img src="img/retrato.webp?v=2" alt="Retrato de estudio de DJ Smith" loading="lazy" width="900" height="1200"></figure>
     <figure class="shot" data-parallax="0.14"><img src="img/cabina-pioneer.webp?v=2" alt="DJ Smith con audífonos en cabina" loading="lazy" width="900" height="1200"></figure>
     <figure class="shot" data-parallax="0.11"><img src="img/calle.webp?v=2" alt="DJ Smith en la calle" loading="lazy" width="810" height="1080"></figure>
     <figure class="shot" data-parallax="0.06"><img src="img/palmeras.webp?v=2" alt="DJ Smith entre palmeras" loading="lazy" width="900" height="1200"></figure>
     <figure class="shot" data-parallax="0.09"><img src="img/cabina-smith.webp?v=2" alt="Cabina con el nombre de DJ Smith" loading="lazy" width="900" height="1200"></figure>
-    <figure class="shot shot--wide" data-parallax="0.1"><img src="img/pista.webp?v=2" alt="La cabina y la pista bajo luz roja" loading="lazy" width="1800" height="1011"></figure>
+    <figure class="shot" data-parallax="0.1"><img src="img/pista.webp?v=3" alt="La cabina y la pista bajo luz roja" loading="lazy" width="900" height="1200"></figure>
   </div>
 </section>
 
 <!-- ======================= CONTRATACIONES ======================= -->
 <section class="book" id="contrataciones">
   <div class="book__left">
-    <h2 class="book__title"><span class="rev">¿Suena</span> <span class="rev">tu</span> <span class="rev">fecha?</span></h2>
-    <p>Clubes, fiestas privadas, hoteles, marcas y festivales. Respuesta directa, sin intermediarios.</p>
+    <h2 class="book__title"><span class="rev" data-t="bookA">¿Suena</span> <span class="rev" data-t="bookB">tu</span> <span class="rev" data-t="bookC">fecha?</span></h2>
+    <p data-t="bookTexto">Clubes, fiestas privadas, hoteles, marcas y festivales. Respuesta directa, sin intermediarios.</p>
     <a class="wa" href="https://wa.me/50686603177" target="_blank" rel="noopener" data-cursor="whatsapp">
-      <span>WhatsApp directo</span><b>+506 8660 3177</b>
+      <span data-t="waDirecto">WhatsApp directo</span><b>+506 8660 3177</b>
     </a>
   </div>
 
   <form class="book__form" id="bookForm" novalidate>
-    <div class="field"><label for="f-nombre">Nombre</label><input id="f-nombre" name="nombre" required autocomplete="name"></div>
-    <div class="field"><label for="f-contacto">WhatsApp o correo</label><input id="f-contacto" name="contacto" required autocomplete="tel"></div>
+    <div class="field"><label for="f-nombre" data-t="lblNombre">Nombre</label><input id="f-nombre" name="nombre" required autocomplete="name"></div>
+    <div class="field"><label for="f-contacto" data-t="lblContacto">WhatsApp o correo</label><input id="f-contacto" name="contacto" required autocomplete="tel"></div>
     <div class="row">
-      <div class="field"><label for="f-fecha">Fecha</label><input id="f-fecha" name="fecha" type="date"></div>
-      <div class="field"><label for="f-tipo">Tipo de evento</label>
+      <div class="field"><label for="f-fecha" data-t="lblFecha">Fecha</label><input id="f-fecha" name="fecha" type="date"></div>
+      <div class="field"><label for="f-tipo" data-t="lblTipo">Tipo de evento</label>
         <select id="f-tipo" name="tipo">
-          <option value="club">Club / bar</option>
-          <option value="privado">Fiesta privada</option>
-          <option value="hotel">Hotel / resort</option>
-          <option value="marca">Marca / corporativo</option>
-          <option value="festival">Festival</option>
+          <option value="club" data-t="optClub">Club / bar</option>
+          <option value="privado" data-t="optPrivado">Fiesta privada</option>
+          <option value="hotel" data-t="optHotel">Hotel / resort</option>
+          <option value="marca" data-t="optMarca">Marca / corporativo</option>
+          <option value="festival" data-t="optFestival">Festival</option>
         </select>
       </div>
     </div>
-    <div class="field"><label for="f-lugar">Lugar</label><input id="f-lugar" name="lugar" placeholder="Ciudad o venue"></div>
-    <div class="field"><label for="f-mensaje">Contanos</label><textarea id="f-mensaje" name="mensaje" rows="3" placeholder="Horario, duración, tipo de público…"></textarea></div>
-    <button class="btn" type="submit" data-cursor="enviar"><span>Enviar solicitud</span></button>
+    <div class="field"><label for="f-lugar" data-t="lblLugar">Lugar</label><input id="f-lugar" name="lugar" data-tp="phLugar" placeholder="Ciudad o venue"></div>
+    <div class="field"><label for="f-mensaje" data-t="lblMensaje">Contanos</label><textarea id="f-mensaje" name="mensaje" rows="3" data-tp="phMensaje" placeholder="Horario, duración, tipo de público…"></textarea></div>
+    <button class="btn" type="submit" data-cursor="enviar"><span data-t="btnEnviar">Enviar solicitud</span></button>
     <p class="book__msg" id="bookMsg" role="status" aria-live="polite"></p>
   </form>
 </section>
@@ -290,11 +291,11 @@
     <a href="https://soundcloud.com/djsmith_cr" target="_blank" rel="noopener">SoundCloud</a>
     <a href="https://www.youtube.com/@djsmithcr" target="_blank" rel="noopener">YouTube</a>
     <a href="https://www.facebook.com/djsmithcr" target="_blank" rel="noopener">Facebook</a>
-    <a href="https://whatsapp.com/channel/0029Vb8pbnQ5PO17TUIVzL1c" target="_blank" rel="noopener">Canal de WhatsApp</a>
+    <a href="https://whatsapp.com/channel/0029Vb8pbnQ5PO17TUIVzL1c" target="_blank" rel="noopener" data-t="canalWA">Canal de WhatsApp</a>
   </div>
   <div class="foot__legal">
     <span>© <span id="year">2026</span> DJ Smith · Costa Rica</span>
-    <button class="foot__cookies" id="cookiesReopen" type="button">Preferencias de cookies</button>
+    <button class="foot__cookies" id="cookiesReopen" type="button" data-t="prefCookies">Preferencias de cookies</button>
   </div>
 </footer>
 
@@ -304,7 +305,7 @@
     <span class="player__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
   </button>
   <div class="player__meta">
-    <span class="player__now">Mix de Smith</span>
+    <span class="player__now" data-t="mixDe">Mix de Smith</span>
     <strong class="player__title" id="playerTitle">Turn Up · Dancehall</strong>
   </div>
   <button class="player__close" id="playerClose" type="button" aria-label="Cerrar el reproductor">×</button>
@@ -313,13 +314,11 @@
 
 <!-- ======================= COOKIES ======================= -->
 <div class="cookies" id="cookies" hidden>
-  <h3>Contenido de terceros</h3>
-  <p>Para que suene el mix y se vean los reels, este sitio carga reproductores
-     de <strong>SoundCloud</strong> e <strong>Instagram</strong>, que guardan cookies
-     propias. Sin tu permiso no se cargan y el resto del sitio funciona igual.</p>
+  <h3 data-t="ckTitulo">Contenido de terceros</h3>
+  <p data-t="ckTexto">Para que suene el mix y se vean los reels, este sitio carga reproductores de <strong>SoundCloud</strong> e <strong>Instagram</strong>, que guardan cookies propias. Sin tu permiso no se cargan y el resto del sitio funciona igual.</p>
   <div class="cookies__btns">
-    <button class="cookies__ok" id="cookiesOk" type="button">Aceptar</button>
-    <button class="cookies__no" id="cookiesNo" type="button">Solo lo esencial</button>
+    <button class="cookies__ok" id="cookiesOk" type="button" data-t="ckOk">Aceptar</button>
+    <button class="cookies__no" id="cookiesNo" type="button" data-t="ckNo">Solo lo esencial</button>
   </div>
 </div>
 
@@ -328,6 +327,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 </body>

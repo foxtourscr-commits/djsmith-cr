@@ -11,6 +11,9 @@
   var tieneGSAP = typeof window.gsap !== 'undefined';
   if (tieneGSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
   var suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var Lang = window.SmithLang || { get: function(){return 'es';}, T: function(){return '';},
+                                   aplicar: function(){}, alternar: function(){}, alCambiar: function(){} };
+  var T = function (k) { return Lang.T(k); };
 
   /* ------------------------------------------------------------------
      CONSENTIMIENTO (cookies de terceros)
@@ -210,22 +213,21 @@
   /* ------------------------------------------------------------------
      TEXTO PARTIDO (manifiesto)
      ------------------------------------------------------------------ */
-  function initSplitText() {
-    $$('[data-split]').forEach(function (el) {
-      var palabras = el.textContent.trim().split(/\s+/);
-      el.innerHTML = palabras.map(function (p) {
-        return '<span class="w"><i>' + p + '</i></span>';
-      }).join(' ');
-      if (!tieneGSAP || !window.ScrollTrigger) {
-        $$('.w i', el).forEach(function (i) { i.style.transform = 'none'; });
-        return;
-      }
-      gsap.to($$('.w i', el), {
-        y: '0%', duration: .9, stagger: .022, ease: 'power4.out',
-        scrollTrigger: { trigger: el, start: 'top 82%' }
-      });
+  function partir(el, animar) {
+    var palabras = el.textContent.trim().split(/\s+/);
+    el.innerHTML = palabras.map(function (p) {
+      return '<span class="w"><i>' + p + '</i></span>';
+    }).join(' ');
+    if (!animar || !tieneGSAP || !window.ScrollTrigger) {
+      $$('.w i', el).forEach(function (i) { i.style.transform = 'none'; });
+      return;
+    }
+    gsap.to($$('.w i', el), {
+      y: '0%', duration: .9, stagger: .022, ease: 'power4.out',
+      scrollTrigger: { trigger: el, start: 'top 82%' }
     });
   }
+  function initSplitText() { $$('[data-split]').forEach(function (el) { partir(el, true); }); }
 
   /* ------------------------------------------------------------------
      CONTADORES
@@ -306,16 +308,14 @@
       f.style.setProperty('--dt', .55);
     });
 
-    // El color no depende del scroll vertical sino de donde esta cada foto
-    // en pantalla mientras la ruta se desplaza de lado.
-    function pintarRuta() {
-      var w = window.innerWidth;
-      figuras.forEach(function (f) {
-        var r = f.getBoundingClientRect();
-        var centro = r.left + r.width / 2;
-        // 1 (gris) cuando entra por la derecha, 0 (color) al llegar al centro
-        var t = (centro - w * 0.52) / (w * 0.46);
-        var g = Math.max(0, Math.min(1, t));
+    // El color va atado al avance del scroll anclado, no a la posicion en
+    // pantalla: atado a la posicion, las dos primeras fotos ya estaban
+    // pasadas del centro al llegar y nunca se las veia virar.
+    function pintarRuta(p) {
+      var n = figuras.length, tramo = 1 / n;
+      figuras.forEach(function (f, i) {
+        var t = (p - i * tramo * 0.88) / (tramo * 1.15);
+        var g = 1 - Math.max(0, Math.min(1, t));
         f.style.setProperty('--g', g.toFixed(3));
         f.style.setProperty('--dt', (g * 0.55).toFixed(3));
       });
@@ -329,10 +329,11 @@
         trigger: pin, start: 'top top',
         end: function () { return '+=' + largo(); },
         pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
-        onUpdate: pintarRuta, onRefresh: pintarRuta
+        onUpdate: function (self) { pintarRuta(self.progress); },
+        onRefresh: function (self) { pintarRuta(self.progress); }
       }
     });
-    pintarRuta();
+    pintarRuta(0);
   }
 
   /* ------------------------------------------------------------------
@@ -354,7 +355,7 @@
         '<img src="img/reels/' + r.code + '.webp?v=2" alt="' + (r.titulo || 'Reel de DJ Smith') + '" loading="lazy">' +
         '<div class="card__shade"></div>' +
         '<span class="card__no">' + String(i + 1).padStart(2, '0') + '</span>' +
-        '<button class="card__play" type="button">▶ Ver el reel</button>' +
+        '<button class="card__play" type="button">' + T('verReel') + '</button>' +
         '<h3 class="card__title">' + (r.titulo || '') + '</h3>';
       stage.appendChild(c);
       tarjetas.push(c);
@@ -382,8 +383,8 @@
         if ($('.card__gate', c)) return;
         var gate = document.createElement('div');
         gate.className = 'card__gate';
-        gate.innerHTML = '<p>Instagram necesita cargar su reproductor y sus cookies.</p>' +
-                         '<button type="button">Cargar este reel</button>';
+        gate.innerHTML = '<p>' + T('reelPermiso') + '</p>' +
+                         '<button type="button">' + T('reelCargar') + '</button>';
         gate.querySelector('button').addEventListener('click', function (ev) {
           ev.stopPropagation();
           Consent.permitirUnaVez();
@@ -495,6 +496,34 @@
   }
 
   /* ------------------------------------------------------------------
+     BANDA DE COLOR — las tres figuras entran en gris y toman color
+     una tras otra, cada una con su propia velocidad.
+     ------------------------------------------------------------------ */
+  function initBanda() {
+    var banda = $('#banda');
+    if (!banda) return;
+    var figs = $$('.band__fig', banda);
+    figs.forEach(function (f) { f.style.setProperty('--g', 1); });
+
+    if (!tieneGSAP || !window.ScrollTrigger) {
+      figs.forEach(function (f) { f.style.setProperty('--g', 0); });
+      return;
+    }
+    var tramos = [[80, 46], [68, 36], [56, 26]];
+    figs.forEach(function (f, i) {
+      var t = tramos[i] || tramos[0];
+      gsap.to(f, {
+        '--g': 0, ease: 'none',
+        scrollTrigger: { trigger: banda, start: 'top ' + t[0] + '%', end: 'top ' + t[1] + '%', scrub: .6 }
+      });
+      gsap.fromTo(f, { yPercent: 9 + i * 7 }, {
+        yPercent: -(5 + i * 5), ease: 'none',
+        scrollTrigger: { trigger: banda, start: 'top bottom', end: 'bottom top', scrub: true }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
      REVEALS GENERICOS
      ------------------------------------------------------------------ */
   function initReveals() {
@@ -586,7 +615,7 @@
     if (!caja) return;
     caja.setAttribute('data-state', 'listo');
     caja.innerHTML = lista.map(function (m, i) {
-      var plays = m.plays ? '<span class="track__plays">' + fmt(m.plays) + ' plays</span>' : '<span class="track__plays"></span>';
+      var plays = m.plays ? '<span class="track__plays">' + fmt(m.plays) + ' ' + T('plays') + '</span>' : '<span class="track__plays"></span>';
       var href = m.url || 'https://soundcloud.com/djsmith_cr';
       return '<a class="track" href="' + href + '" target="_blank" rel="noopener" data-cursor="escuchar">' +
                '<span class="track__no">' + String(i + 1).padStart(2, '0') + '</span>' +
@@ -605,21 +634,21 @@
     if (!lista || !lista.length) {
       caja.innerHTML =
         '<div class="agenda__empty">' +
-          '<p>Las próximas fechas se publican acá en cuanto se confirman. ' +
-             'Si querés reservar una, escribí directo.</p>' +
-          '<a class="link-ext" href="https://wa.me/' + (CFG.whatsapp || '') + '" target="_blank" rel="noopener">Consultar disponibilidad ↗</a>' +
+          '<p>' + T('agendaVacia') + '</p>' +
+          '<a class="link-ext" href="https://wa.me/' + (CFG.whatsapp || '') + '" target="_blank" rel="noopener">' + T('agendaCta') + '</a>' +
         '</div>';
       return;
     }
     caja.innerHTML = lista.map(function (s) {
       var f = s.fecha ? new Date(s.fecha + 'T00:00:00') : null;
-      var txt = f ? f.toLocaleDateString('es-CR', { day: '2-digit', month: 'long' }) : (s.fecha_texto || '');
+      var loc = Lang.get() === 'en' ? 'en-US' : 'es-CR';
+      var txt = f ? f.toLocaleDateString(loc, { day: '2-digit', month: 'long' }) : (s.fecha_texto || '');
       return '<div class="show">' +
                '<span class="show__date">' + txt + '</span>' +
                '<span class="show__venue">' + (s.venue || '') +
                  '<em class="show__city">' + (s.ciudad || '') + '</em>' +
                '</span>' +
-               '<span class="show__tag">' + (s.estado || 'Confirmado') + '</span>' +
+               '<span class="show__tag">' + (s.estado || T('agendaEstado')) + '</span>' +
              '</div>';
     }).join('');
   }
@@ -650,12 +679,12 @@
       var d = {};
       new FormData(f).forEach(function (v, k) { d[k] = String(v).trim(); });
       if (!d.nombre || !d.contacto) {
-        msg.textContent = 'Falta el nombre o el contacto.';
+        msg.textContent = T('formFalta');
         return;
       }
       var btn = $('.btn', f);
       btn.setAttribute('disabled', 'disabled');
-      msg.textContent = 'Enviando…';
+      msg.textContent = T('formEnviando');
 
       function porWhatsApp() {
         var t = 'Hola Smith, soy ' + d.nombre + '. Quiero consultar por una fecha' +
@@ -663,7 +692,7 @@
                 '. Tipo de evento: ' + (d.tipo || 'por definir') + '.' +
                 (d.mensaje ? ' ' + d.mensaje : '') + ' Mi contacto: ' + d.contacto + '.';
         window.open('https://wa.me/' + (CFG.whatsapp || '') + '?text=' + encodeURIComponent(t), '_blank');
-        msg.textContent = 'Te abrimos WhatsApp con el mensaje listo.';
+        msg.textContent = T('formWA');
         btn.removeAttribute('disabled');
       }
 
@@ -672,7 +701,7 @@
         .then(function (r) {
           if (r && r.error) { porWhatsApp(); return; }
           f.reset();
-          msg.textContent = '¡Listo! Smith te contesta directo al contacto que dejaste.';
+          msg.textContent = T('formListo');
           btn.removeAttribute('disabled');
         })
         .catch(porWhatsApp);
@@ -683,6 +712,7 @@
      ARRANQUE
      ------------------------------------------------------------------ */
   function boot() {
+    Lang.aplicar();
     var lenis = initScroll();
     var SEED = window.SMITH_SEED || { mixes: [], shows: [] };
 
@@ -709,10 +739,26 @@
     initColorScroll();
     initRoute();
     initDeck();
+    initBanda();
     initReveals();
     initNav(lenis);
     initCursor();
     initForm();
+
+    var btnLang = $('#langBtn');
+    if (btnLang) btnLang.addEventListener('click', function () { Lang.alternar(); });
+    Lang.alCambiar(function () {
+      // lo que no vive en el HTML hay que rehacerlo a mano
+      $$('[data-split]').forEach(function (el) { partir(el, false); });
+      $$('.card__play').forEach(function (b) { b.textContent = T('verReel'); });
+      renderMixes(SEED.mixes);
+      renderShows(SEED.shows);
+      if (sb) {
+        fetchTable('mixes', { col: 'orden', asc: true }).then(function (d) { if (d) renderMixes(d); });
+        fetchTable('shows', { col: 'fecha', asc: true }).then(function (d) { if (d) renderShows(d); });
+      }
+      if (window.ScrollTrigger) setTimeout(function () { ScrollTrigger.refresh(); }, 120);
+    });
 
     initLoader(function () {
       heroIn();
