@@ -207,22 +207,58 @@
      ------------------------------------------------------------------ */
   function initHeroVideo() {
     var caja = $('#heroVideo');
-    if (!caja || caja.querySelector('iframe')) return;
+    if (!caja || caja.dataset.montado) return;
     if (!CFG.heroVideo) return;
     if (!suave) return;                                   // respeta movimiento reducido
     if (!Consent.permitido()) return;                     // YouTube pone sus cookies
     try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {}
+    caja.dataset.montado = '1';
 
-    var id = CFG.heroVideo;
-    var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + id +
-            '?autoplay=1&mute=1&loop=1&playlist=' + id +
-            '&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3';
-    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
-    f.setAttribute('title', 'DJ Smith en video');
-    f.setAttribute('tabindex', '-1');
-    f.addEventListener('load', function () { caja.classList.add('is-listo'); });
-    caja.appendChild(f);
+    var hueco = document.createElement('div');
+    hueco.id = 'heroVideoPlayer';
+    caja.appendChild(hueco);
+
+    function arranca() {
+      new YT.Player('heroVideoPlayer', {
+        videoId: CFG.heroVideo,
+        playerVars: {
+          autoplay: 1, mute: 1, loop: 1, playlist: CFG.heroVideo,
+          controls: 0, modestbranding: 1, rel: 0, playsinline: 1,
+          disablekb: 1, iv_load_policy: 3
+        },
+        events: {
+          onReady: function (e) { e.target.mute(); e.target.playVideo(); },
+          // Solo se muestra cuando esta reproduciendo de verdad. Si el video
+          // tiene la incrustacion bloqueada por derechos, YouTube dibuja su
+          // aviso de error: asi nunca llega a verse y queda la foto.
+          onStateChange: function (e) {
+            if (e.data === YT.PlayerState.PLAYING) caja.classList.add('is-listo');
+          },
+          onError: function () {
+            caja.classList.remove('is-listo');
+            caja.innerHTML = '';
+            caja.dataset.bloqueado = '1';
+          }
+        }
+      });
+    }
+
+    if (window.YT && window.YT.Player) { arranca(); return; }
+    var previo = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (typeof previo === 'function') previo();
+      arranca();
+    };
+    if (!document.getElementById('yt-api')) {
+      var tag = document.createElement('script');
+      tag.id = 'yt-api';
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+    // si en 9 s no esta reproduciendo, se deja la foto
+    setTimeout(function () {
+      if (!caja.classList.contains('is-listo')) { caja.innerHTML = ''; }
+    }, 9000);
   }
 
   /* ------------------------------------------------------------------

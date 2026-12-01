@@ -163,7 +163,7 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 }
 .hero__video.is-listo{ opacity:1 }
 /* cubrir el hero con un video 16:9: lo que sobre se recorta */
-.hero__video iframe{
+.hero__video iframe, .hero__video #heroVideoPlayer{
   position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
   width:max(100vw, 177.78svh); height:max(56.25vw, 100svh);
   border:0; filter:grayscale(1) contrast(1.22) brightness(.62);
