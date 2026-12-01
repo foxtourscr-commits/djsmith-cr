@@ -357,7 +357,8 @@
         '<div class="card__shade"></div>' +
         '<span class="card__no">' + String(i + 1).padStart(2, '0') + '</span>' +
         '<button class="card__play" type="button">' + T('verReel') + '</button>' +
-        '<h3 class="card__title">' + (r.titulo || '') + '</h3>';
+        '<h3 class="card__title">' + (r.titulo || '') + '</h3>' +
+        '<span class="card__drag"></span>';
       stage.appendChild(c);
       tarjetas.push(c);
 
@@ -373,8 +374,7 @@
       var f = $('iframe', c), g = $('.card__gate', c);
       if (f) f.remove();
       if (g) g.remove();
-      var p = $('.card__play', c);
-      if (p) p.style.display = '';
+      c.classList.remove('is-libre');
     }
 
     function reproducir(i) {
@@ -401,9 +401,9 @@
       f.setAttribute('allowtransparency', 'true');
       f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
       f.setAttribute('title', r.titulo || 'Reel de DJ Smith');
+      f.setAttribute('loading', 'lazy');
+      f.addEventListener('load', function () { f.classList.add('is-cargado'); });
       c.appendChild(f);
-      var p = $('.card__play', c);
-      if (p) p.style.display = 'none';
     }
 
     // Geometria calcada de lolawilde.com: cilindro de radio R, 23 grados
@@ -448,7 +448,7 @@
       relojAuto = setTimeout(function () {
         var r = stage.getBoundingClientRect();
         if (r.top < window.innerHeight * .75 && r.bottom > 0 && Consent.permitido()) reproducir(activo);
-      }, 780);
+      }, 1200);
     }
 
     document.addEventListener('keydown', function (e) {
@@ -484,7 +484,15 @@
       if (destino !== activo) ir(destino); else colocar();
       setTimeout(function () { movido = false; }, 40);
     }
-    stage.addEventListener('pointerup', soltar);
+    stage.addEventListener('pointerup', function (e) {
+      var tarjeta = e.target.closest ? e.target.closest('.card') : null;
+      var fueToque = !movido;
+      soltar();
+      if (fueToque && tarjeta && tarjeta.classList.contains('is-active')) {
+        reproducir(tarjetas.indexOf(tarjeta));
+        tarjeta.classList.add('is-libre');
+      }
+    });
     stage.addEventListener('pointercancel', soltar);
     stage.addEventListener('pointerleave', soltar);
 
@@ -497,6 +505,7 @@
     window.addEventListener('resize', colocar, { passive: true });
 
     stage.style.setProperty('--g', 1);
+
     if (tieneGSAP && window.ScrollTrigger) {
       gsap.fromTo(stage, { opacity: 0, y: 40 }, {
         opacity: 1, y: 0, duration: 1, ease: 'power3.out',

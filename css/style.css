@@ -358,6 +358,7 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 }
 .card img{ width:100%; height:100%; object-fit:cover; pointer-events:none; -webkit-user-drag:none;
   filter:grayscale(var(--g,1)) contrast(calc(1 + var(--g,1)*.2)) }
+.card.is-libre img{ filter:none }
 .deck__stage.is-drag{ cursor:grabbing }
 .deck__stage.is-drag .card{ transition:none }
 .card__shade{
@@ -370,6 +371,7 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
   background:rgba(11,11,10,.42); opacity:1; transition:opacity .72s;
 }
 .card.is-active::after{ opacity:0 }
+.card.is-libre .card__shade{ opacity:0; transition:opacity .4s }
 .card__no{
   position:absolute; top:14px; left:0; right:0; text-align:center; z-index:2;
   font-size:11px; font-weight:700; letter-spacing:.18em; color:var(--crema); opacity:.62;
@@ -387,7 +389,16 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 }
 .card.is-active .card__play{ opacity:1; pointer-events:auto }
 .card.is-active .card__play:hover{ background:#fff; transform:translateX(-50%) scale(1.04) }
-.card iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; border-radius:inherit; background:var(--negro); z-index:4 }
+.card iframe{
+  position:absolute; inset:0; width:100%; height:100%; border:0; border-radius:inherit;
+  background:transparent; z-index:4; opacity:0; transition:opacity .45s;
+}
+.card iframe.is-cargado{ opacity:1 }
+/* escudo sobre el iframe: sin el, arrastrar encima de la tarjeta central
+   no movia nada porque el puntero se lo quedaba Instagram */
+.card__drag{ position:absolute; inset:0; z-index:6; border-radius:inherit; background:transparent }
+.card.is-libre .card__drag{ pointer-events:none }
+.card.is-libre .card__play{ opacity:0; pointer-events:none }
 .card__gate{
   position:absolute; inset:0; z-index:5; display:grid; place-content:center; gap:12px; text-align:center;
   padding:22px; border-radius:inherit;
