@@ -545,6 +545,36 @@
   }
 
   /* ------------------------------------------------------------------
+     GALERIA — cada pieza se destapa de abajo hacia arriba y la foto
+     viaja dentro de su marco mientras se pasa por encima.
+     ------------------------------------------------------------------ */
+  function initGaleria() {
+    var rejilla = $('#galleryGrid');
+    if (!rejilla) return;
+    var piezas = $$('.shot', rejilla);
+    if (!tieneGSAP || !window.ScrollTrigger) return;
+
+    piezas.forEach(function (p, i) {
+      var img = $('img', p);
+
+      gsap.fromTo(p,
+        { clipPath: 'inset(100% 0% 0% 0%)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut',
+          delay: (i % 3) * .09,
+          scrollTrigger: { trigger: p, start: 'top 90%' }
+        });
+
+      if (img) {
+        gsap.fromTo(img, { yPercent: -7, scale: 1.14 }, {
+          yPercent: 7, scale: 1.14, ease: 'none',
+          scrollTrigger: { trigger: p, start: 'top bottom', end: 'bottom top', scrub: .5 }
+        });
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------
      REVEALS GENERICOS
      ------------------------------------------------------------------ */
   function initReveals() {
@@ -761,6 +791,7 @@
     initRoute();
     initDeck();
     initBanda();
+    initGaleria();
     initReveals();
     initNav(lenis);
     initCursor();
