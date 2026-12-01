@@ -9,11 +9,18 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var CFG = window.SMITH_CONFIG || {};
   var tieneGSAP = typeof window.gsap !== 'undefined';
-  if (tieneGSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+  if (tieneGSAP && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    // la barra de direcciones del movil cambia el alto y dispara resize:
+    // sin esto, cada aparicion recalculaba el anclaje a media pagina
+    ScrollTrigger.config({ ignoreMobileResize: true });
+  }
   var suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var Lang = window.SmithLang || { get: function(){return 'es';}, T: function(){return '';},
                                    aplicar: function(){}, alternar: function(){}, alCambiar: function(){} };
   var T = function (k) { return Lang.T(k); };
+  var tactil = window.matchMedia('(hover:none) and (pointer:coarse)').matches ||
+               ('ontouchstart' in window && window.innerWidth < 1024);
 
   /* ------------------------------------------------------------------
      CONSENTIMIENTO (cookies de terceros)
@@ -65,6 +72,7 @@
      SCROLL SUAVE
      ------------------------------------------------------------------ */
   function initScroll() {
+    if (tactil) return null;
     if (!suave || typeof window.Lenis === 'undefined') return null;
     var lenis = new Lenis({ duration: 1.05, smoothWheel: true, touchMultiplier: 1.4 });
     if (window.ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
@@ -392,7 +400,6 @@
         trigger: pin, start: 'top top',
         end: function () { return '+=' + largo(); },
         pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
-        pinType: 'transform',
         onUpdate: function (self) { pintarRuta(self.progress); },
         onRefresh: function (self) { pintarRuta(self.progress); }
       }
@@ -902,6 +909,10 @@
       if (window.ScrollTrigger) setTimeout(function () { ScrollTrigger.refresh(); }, 120);
     });
 
+    if (tactil && window.ScrollTrigger && ScrollTrigger.normalizeScroll) {
+      try { ScrollTrigger.normalizeScroll(true); } catch (e) {}
+    }
+
     initLoader(function () {
       heroIn();
       initHeroVideo();
@@ -920,12 +931,17 @@
         if (cp && cp.indexOf('100%') >= 0) gsap.set(el, { clipPath: 'none' });
       });
     }
+    var anchoPrevio = window.innerWidth;
     window.addEventListener('resize', function () {
+      // en movil el alto cambia solo con la barra de direcciones; recalcular
+      // ahi era justo lo que hacia brincar la pagina
+      if (window.innerWidth === anchoPrevio) return;
+      anchoPrevio = window.innerWidth;
       clearTimeout(window.__smithRs);
       window.__smithRs = setTimeout(function () {
         if (window.ScrollTrigger) ScrollTrigger.refresh();
         rescate();
-      }, 220);
+      }, 260);
     }, { passive: true });
     setTimeout(rescate, 2600);
     $$('a[href^="#"]').forEach(function (a) {

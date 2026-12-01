@@ -33,7 +33,14 @@
 }
 
 *,*::before,*::after{box-sizing:border-box}
-html{ -webkit-text-size-adjust:100% }
+html{ -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent }
+@media (max-width:900px){
+  /* el grano y las lineas de barrido se repintan en cada cuadro y en
+     movil es lo que mas cuesta al desplazarse */
+  .grain{ display:none }
+  .scanlines{ opacity:.08 }
+  .cursor{ display:none }
+}
 body{
   margin:0; background:var(--negro); color:var(--crema);
   font-family:var(--tipo-texto); font-size:clamp(15px,1.05vw,17px); line-height:1.55;
@@ -151,7 +158,7 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 @media (max-width:860px){ .nav__links{ display:none } .nav__lang{ margin-left:auto } }
 
 /* =====================  HERO  ===================== */
-.hero{ position:relative; z-index:1; min-height:100svh; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end }
+.hero{ position:relative; z-index:1; min-height:100svh; min-height:100dvh; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end }
 .hero__bg{ position:absolute; inset:-5% 0 -5% 0; z-index:0 }
 .hero__bg img{
   width:100%; height:100%; object-fit:cover; object-position:50% 50%;
