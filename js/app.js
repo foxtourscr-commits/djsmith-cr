@@ -573,8 +573,22 @@
       // from + immediateRender:false: el estado natural es visible, asi que
       // si el disparador no llega a correr el carrusel se ve igual
       gsap.from(stage, {
-        opacity: 0, y: 40, duration: 1, ease: 'power3.out', immediateRender: false,
+        y: 40, duration: 1, ease: 'power3.out', immediateRender: false,
         scrollTrigger: { trigger: stage, start: 'top 92%' }
+      });
+
+      // Aviso de que se arrastra: al llegar, el arco se mueve un poco y
+      // vuelve. Nadie adivina que una pila de tarjetas se arrastra.
+      var pista = { v: 0 };
+      var pintarPista = function () { colocar(pista.v); };
+      ScrollTrigger.create({
+        trigger: stage, start: 'top 72%', once: true,
+        onEnter: function () {
+          gsap.timeline({ delay: .5 })
+            .to(pista, { v: .22, duration: .62, ease: 'power2.out', onUpdate: pintarPista })
+            .to(pista, { v: -.08, duration: .5, ease: 'power1.inOut', onUpdate: pintarPista })
+            .to(pista, { v: 0, duration: .65, ease: 'power2.out', onUpdate: pintarPista });
+        }
       });
       gsap.to(stage, {
         '--g': 0, ease: 'none',
@@ -926,6 +940,12 @@
     function rescate() {
       var st = $('#deckStage');
       if (st && parseFloat(getComputedStyle(st).opacity) < .05) gsap.set(st, { opacity: 1, y: 0 });
+      var vistas = $$('.card');
+      if (vistas.length && vistas.every(function (c) { return parseFloat(c.style.opacity || '1') === 0; })) {
+        // si todas quedaron invisibles, el carrusel nunca se coloco bien
+        vistas.forEach(function (c, i) { c.style.opacity = i < 3 ? '1' : '0'; });
+        window.dispatchEvent(new Event('resize'));
+      }
       $$('.band__fig, .shot').forEach(function (el) {
         var cp = getComputedStyle(el).clipPath;
         if (cp && cp.indexOf('100%') >= 0) gsap.set(el, { clipPath: 'none' });
@@ -944,6 +964,9 @@
       }, 260);
     }, { passive: true });
     setTimeout(rescate, 2600);
+    if (window.ScrollTrigger) ScrollTrigger.addEventListener('refresh', function () {
+      setTimeout(rescate, 60);
+    });
     $$('a[href^="#"]').forEach(function (a) {
       a.addEventListener('click', function () { setTimeout(rescate, 900); });
     });
