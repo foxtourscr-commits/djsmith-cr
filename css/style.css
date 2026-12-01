@@ -278,31 +278,37 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
   display:flex; align-items:flex-end; justify-content:center;
 }
 /* la figura sangra por el borde inferior, como en la referencia */
+/* Las tres se miden por alto, no por ancho: asi leen como tres planos de
+   profundidad. Los recortes de tres cuartos sobresalen por abajo y el
+   overflow de la seccion los corta, igual que a la figura entera. */
 .band__trio{
-  position:relative; width:var(--ancho); margin:0 auto;
-  display:flex; align-items:flex-end; justify-content:center; gap:min(2vw,28px);
+  position:absolute; inset:0; z-index:1;
+  display:flex; align-items:flex-end; justify-content:center; gap:min(3vw,52px);
 }
 .band__fig{
   position:relative; margin:0; flex:none;
-  filter:drop-shadow(0 26px 36px rgba(11,11,10,.26));
+  filter:drop-shadow(0 26px 36px rgba(11,11,10,.24));
   will-change:transform;
 }
 .band__fig img{
-  width:100%; height:auto; display:block;
+  height:100%; width:auto; display:block;
   filter:grayscale(var(--g,1)) contrast(calc(1 + var(--g,1)*.25));
 }
-/* la del medio manda: mas grande y pisando a las otras dos */
-.band__fig--a{ width:min(240px,26vw); margin-bottom:-2%; z-index:1 }
-.band__fig--b{ width:min(330px,34vw); z-index:3; margin:0 -3% }
-.band__fig--c{ width:min(250px,27vw); margin-bottom:-1%; z-index:2 }
-@media (max-width:700px){
-  .band{ min-height:64svh }
-  .band__fig--a, .band__fig--c{ display:none }
-  .band__fig--b{ width:min(300px,66vw); margin:0 }
+.band__fig--a{ height:72%; margin-bottom:-10%; z-index:1 }
+.band__fig--b{ height:96%; margin-bottom:-2%; z-index:3 }
+.band__fig--c{ height:82%; margin-bottom:-7%; z-index:2 }
+@media (max-width:860px){
+  .band__trio{ gap:min(2vw,22px) }
+  .band__fig--a{ height:62% } .band__fig--c{ height:70% }
+}
+@media (max-width:620px){
+  .band{ min-height:66svh }
+  .band__fig--a{ display:none }
+  .band__fig--b{ height:92% } .band__fig--c{ height:66% }
 }
 .band__cta{
-  position:absolute; left:50%; bottom:clamp(26px,5vh,58px); transform:translateX(-50%);
-  z-index:2; display:flex; align-items:center; gap:14px;
+  position:absolute; left:50%; bottom:clamp(22px,4vh,46px); transform:translateX(-50%);
+  z-index:5; display:flex; align-items:center; gap:14px;
   font-size:12px; font-weight:800; letter-spacing:.24em; text-transform:uppercase; color:var(--negro);
 }
 .band__cta i{ display:block; width:clamp(28px,5vw,66px); height:2px; background:currentColor }

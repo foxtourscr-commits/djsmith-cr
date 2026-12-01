@@ -516,8 +516,8 @@
         '--g': 0, ease: 'none',
         scrollTrigger: { trigger: banda, start: 'top ' + t[0] + '%', end: 'top ' + t[1] + '%', scrub: .6 }
       });
-      gsap.fromTo(f, { yPercent: 9 + i * 7 }, {
-        yPercent: -(5 + i * 5), ease: 'none',
+      gsap.fromTo(f, { yPercent: 5 + i * 3 }, {
+        yPercent: -(3 + i * 2), ease: 'none',
         scrollTrigger: { trigger: banda, start: 'top bottom', end: 'bottom top', scrub: true }
       });
     });
