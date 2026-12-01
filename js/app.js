@@ -307,7 +307,9 @@
   function initRoute() {
     var pin = $('#routePin'), track = $('#routeTrack');
     if (!pin || !track) return;
-    if (!tieneGSAP || !window.ScrollTrigger || window.innerWidth < 880) {
+    // El scroll anclado va tambien en movil: antes ahi la ruta era una
+    // tira manual y la experiencia no era la misma.
+    if (!tieneGSAP || !window.ScrollTrigger) {
       track.style.overflowX = 'auto';
       track.style.scrollSnapType = 'x mandatory';
       track.style.paddingRight = '6vw';
@@ -354,6 +356,7 @@
         trigger: pin, start: 'top top',
         end: function () { return '+=' + largo(); },
         pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
+        pinType: 'transform',
         onUpdate: function (self) { pintarRuta(self.progress); },
         onRefresh: function (self) { pintarRuta(self.progress); }
       }

@@ -249,6 +249,11 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 .fig span{ display:block; margin-top:10px; font-size:12px; font-weight:600; letter-spacing:.04em; color:var(--gris-osc); line-height:1.35 }
 .figures__note{ margin:clamp(22px,3vw,34px) 0 0; font-family:var(--tipo-serif); font-style:italic; font-size:clamp(17px,1.5vw,21px); color:var(--gris-osc) }
 @media (max-width:860px){
+  .route__pin{ gap:18px; padding:clamp(40px,7vw,70px) 0 }
+  .route__head p{ display:none }
+  .stop h3{ margin-top:12px; font-size:19px }
+  .stop p{ font-size:13px; line-height:1.45 }
+  .stop__no{ font-size:66px }
   .figures__grid{ grid-template-columns:repeat(2,1fr) }
   .fig:nth-child(2n){ border-right:0 }
   .fig:nth-child(-n+2){ border-bottom:var(--borde-osc) }
@@ -270,13 +275,13 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 
 /* =====================  RUTA (scroll horizontal)  ===================== */
 .route{ background:var(--negro); position:relative; z-index:3 }
-.route__pin{ min-height:100svh; display:flex; flex-direction:column; justify-content:center; gap:clamp(22px,3vw,40px); padding:clamp(60px,8vw,100px) 0; overflow:hidden }
+.route__pin{ min-height:100svh; touch-action:pan-y; display:flex; flex-direction:column; justify-content:center; gap:clamp(22px,3vw,40px); padding:clamp(60px,8vw,100px) 0; overflow:hidden }
 .route__head{ width:var(--ancho); margin:0 auto }
 .route__head h2{ font-size:clamp(44px,9vw,148px) }
 .route__head p{ margin:12px 0 0; max-width:44ch; color:var(--gris) }
 .route__track{ display:flex; gap:clamp(18px,2.4vw,38px); padding-left:max(4vw,calc((100vw - var(--ancho))/2)); will-change:transform }
 
-.stop{ position:relative; flex:none; width:clamp(248px,25vw,360px) }
+.stop{ position:relative; flex:none; width:clamp(216px,25vw,360px) }
 .stop__no{
   position:absolute; left:-.06em; top:-.42em; z-index:2;
   font-family:var(--tipo-titulo); font-size:clamp(78px,9vw,146px); line-height:1;
