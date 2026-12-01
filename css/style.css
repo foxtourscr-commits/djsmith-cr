@@ -48,7 +48,7 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 .vh{ position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
 
 /* logotipo vectorizado reutilizable */
-.mark{ display:block; width:100%; height:auto; fill:currentColor }
+.mark{ display:block; width:100%; height:auto; aspect-ratio:1609/1178; fill:currentColor }
 .mark use{ fill:currentColor }
 
 /* ---------- textura global ---------- */
@@ -273,7 +273,7 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 }
 .band__mark{
   position:absolute; top:46%; left:50%; width:min(1700px,142vw); height:auto;
-  transform:translate(-50%,-50%); color:rgba(11,11,10,.17); pointer-events:none;
+  transform:translate(-50%,-50%); color:rgba(11,11,10,.2); pointer-events:none;
 }
 .band__shot{
   position:relative; margin:0; width:min(430px,62vw); align-self:flex-end;
