@@ -351,7 +351,7 @@
       var c = document.createElement('figure');
       c.className = 'card';
       c.innerHTML =
-        '<img src="img/reels/' + r.code + '.webp" alt="' + (r.titulo || 'Reel de DJ Smith') + '" loading="lazy">' +
+        '<img src="img/reels/' + r.code + '.webp?v=2" alt="' + (r.titulo || 'Reel de DJ Smith') + '" loading="lazy">' +
         '<div class="card__shade"></div>' +
         '<span class="card__no">' + String(i + 1).padStart(2, '0') + '</span>' +
         '<button class="card__play" type="button">▶ Ver el reel</button>' +

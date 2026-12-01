@@ -2,7 +2,6 @@
   "cleanUrls": true,
   "headers": [
     {
-      "comment": "Los nombres de archivo no llevan hash, asi que no pueden ser immutable: se revalidan y una version nueva entra en minutos.",
       "source": "/(.*)\\.(webp|svg|png|jpg)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=600, stale-while-revalidate=604800" }]
     },
