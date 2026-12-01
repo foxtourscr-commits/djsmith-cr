@@ -216,6 +216,25 @@
   function initHeroVideo() {
     var caja = $('#heroVideo');
     if (!caja || caja.dataset.montado) return;
+    if (!suave) return;
+
+    // Un archivo propio manda sobre YouTube: arranca antes, no depende de
+    // nadie y ningun titular puede bloquear la reproduccion incrustada.
+    if (CFG.heroVideoArchivo) {
+      caja.dataset.montado = '1';
+      var v = document.createElement('video');
+      v.src = CFG.heroVideoArchivo;
+      v.muted = true; v.loop = true; v.autoplay = true;
+      v.playsInline = true; v.setAttribute('playsinline', '');
+      v.preload = 'metadata';
+      v.addEventListener('playing', function () { caja.classList.add('is-listo'); });
+      v.addEventListener('error', function () { caja.innerHTML = ''; });
+      caja.appendChild(v);
+      var intento = v.play();
+      if (intento && intento.catch) intento.catch(function () {});
+      return;
+    }
+
     if (!CFG.heroVideo) return;
     if (!suave) return;                                   // respeta movimiento reducido
     if (!Consent.permitido()) return;                     // YouTube pone sus cookies

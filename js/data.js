@@ -7,7 +7,11 @@ window.SMITH_CONFIG = {
   supabaseUrl: "https://hdikgthuxtyplhhnexlm.supabase.co",
   supabaseKey: "sb_publishable_49gXpTJKcXx-tEETRIY0iA_N4TJU05A",
   whatsapp: "50686603177",
-  heroVideo: "ib4DD5vpxYU",   // video de fondo del hero
+  // Video de fondo del hero. El archivo propio tiene prioridad; YouTube
+  // queda de respaldo y se descarta solo si el titular bloquea la
+  // reproduccion incrustada (es el caso de ib4DD5vpxYU, error 150).
+  heroVideoArchivo: "",        // p. ej. "video/hero.mp4"
+  heroVideo: "ib4DD5vpxYU",
 
   /* Mix que suena al entrar. El navegador no deja arrancar audio solo:
      el boton del preloader es el gesto que lo habilita. */
