@@ -551,6 +551,7 @@
         {
           clipPath: 'inset(0% 0% 0% 0%)', duration: 1.25, ease: 'power3.inOut',
           delay: orden.indexOf(i) * .16,
+          onComplete: function () { gsap.set(f, { clipPath: 'none' }); },
           scrollTrigger: { trigger: banda, start: 'top 78%' }
         });
 
@@ -598,6 +599,7 @@
         {
           clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut',
           delay: (i % 3) * .09,
+          onComplete: function () { gsap.set(p, { clipPath: 'none' }); },
           scrollTrigger: { trigger: p, start: 'top 90%' }
         });
 
