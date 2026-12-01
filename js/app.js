@@ -202,6 +202,30 @@
   }
 
   /* ------------------------------------------------------------------
+     VIDEO DEL HERO — YouTube de fondo, silenciado y en bucle.
+     La foto se queda debajo como respaldo y como poster.
+     ------------------------------------------------------------------ */
+  function initHeroVideo() {
+    var caja = $('#heroVideo');
+    if (!caja || caja.querySelector('iframe')) return;
+    if (!CFG.heroVideo) return;
+    if (!suave) return;                                   // respeta movimiento reducido
+    if (!Consent.permitido()) return;                     // YouTube pone sus cookies
+    try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {}
+
+    var id = CFG.heroVideo;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id +
+            '?autoplay=1&mute=1&loop=1&playlist=' + id +
+            '&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3';
+    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+    f.setAttribute('title', 'DJ Smith en video');
+    f.setAttribute('tabindex', '-1');
+    f.addEventListener('load', function () { caja.classList.add('is-listo'); });
+    caja.appendChild(f);
+  }
+
+  /* ------------------------------------------------------------------
      MARQUEE
      ------------------------------------------------------------------ */
   function initMarquee() {
@@ -500,9 +524,11 @@
     stage.style.setProperty('--g', 1);
 
     if (tieneGSAP && window.ScrollTrigger) {
-      gsap.fromTo(stage, { opacity: 0, y: 40 }, {
-        opacity: 1, y: 0, duration: 1, ease: 'power3.out',
-        scrollTrigger: { trigger: stage, start: 'top 85%' }
+      // from + immediateRender:false: el estado natural es visible, asi que
+      // si el disparador no llega a correr el carrusel se ve igual
+      gsap.from(stage, {
+        opacity: 0, y: 40, duration: 1, ease: 'power3.out', immediateRender: false,
+        scrollTrigger: { trigger: stage, start: 'top 92%' }
       });
       gsap.to(stage, {
         '--g': 0, ease: 'none',
@@ -534,14 +560,12 @@
       var img = $('img', f);
 
       // entrada: se levantan desde el borde inferior
-      gsap.fromTo(f,
-        { clipPath: 'inset(100% 0% 0% 0%)' },
-        {
-          clipPath: 'inset(0% 0% 0% 0%)', duration: 1.25, ease: 'power3.inOut',
-          delay: orden.indexOf(i) * .16,
-          onComplete: function () { gsap.set(f, { clipPath: 'none' }); },
-          scrollTrigger: { trigger: banda, start: 'top 78%' }
-        });
+      gsap.from(f, {
+        clipPath: 'inset(100% 0% 0% 0%)', duration: 1.25, ease: 'power3.inOut',
+        delay: orden.indexOf(i) * .16, immediateRender: false,
+        onComplete: function () { gsap.set(f, { clipPath: 'none' }); },
+        scrollTrigger: { trigger: banda, start: 'top 85%' }
+      });
 
       // de gris a color, cada una en su tramo
       gsap.to(f, {
@@ -582,14 +606,12 @@
     piezas.forEach(function (p, i) {
       var img = $('img', p);
 
-      gsap.fromTo(p,
-        { clipPath: 'inset(100% 0% 0% 0%)' },
-        {
-          clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut',
-          delay: (i % 3) * .09,
-          onComplete: function () { gsap.set(p, { clipPath: 'none' }); },
-          scrollTrigger: { trigger: p, start: 'top 90%' }
-        });
+      gsap.from(p, {
+        clipPath: 'inset(100% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut',
+        delay: (i % 3) * .09, immediateRender: false,
+        onComplete: function () { gsap.set(p, { clipPath: 'none' }); },
+        scrollTrigger: { trigger: p, start: 'top 94%' }
+      });
 
       if (img) {
         gsap.fromTo(img, { yPercent: -7, scale: 1.14 }, {
@@ -606,15 +628,16 @@
   function initReveals() {
     if (!tieneGSAP || !window.ScrollTrigger) return;
     $$('.sect__head, .figures__grid, .manifesto__sign, .book__form, .wa, .sound__aside, .agenda__list').forEach(function (el) {
-      gsap.fromTo(el, { y: 44, opacity: 0 }, {
-        y: 0, opacity: 1, duration: .9, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 88%' }
+      gsap.from(el, {
+        y: 44, opacity: 0, duration: .9, ease: 'power3.out', immediateRender: false,
+        scrollTrigger: { trigger: el, start: 'top 94%' }
       });
     });
     $$('.book__title .rev').forEach(function (el, i) {
-      gsap.fromTo(el, { y: '100%', opacity: 0 }, {
-        y: '0%', opacity: 1, duration: .9, delay: i * .07, ease: 'power4.out',
-        scrollTrigger: { trigger: '.book__title', start: 'top 85%' }
+      gsap.from(el, {
+        yPercent: 100, opacity: 0, duration: .9, delay: i * .07, ease: 'power4.out',
+        immediateRender: false,
+        scrollTrigger: { trigger: '.book__title', start: 'top 92%' }
       });
     });
   }
@@ -796,6 +819,7 @@
     initCookies(function () {
       // si acepta despues de entrar, dejamos el mix disponible
       Mix.montar();
+      initHeroVideo();
     });
 
     // si ya hay permiso guardado, el reproductor se arma durante el preloader
@@ -841,7 +865,32 @@
 
     initLoader(function () {
       heroIn();
-      if (window.ScrollTrigger) setTimeout(function () { ScrollTrigger.refresh(); }, 240);
+      initHeroVideo();
+      if (window.ScrollTrigger) {
+        setTimeout(function () { ScrollTrigger.refresh(); }, 240);
+        setTimeout(function () { ScrollTrigger.refresh(); }, 1400);
+      }
+    });
+
+    // si algo quedo oculto por un disparador que no corrio, se destapa
+    function rescate() {
+      var st = $('#deckStage');
+      if (st && parseFloat(getComputedStyle(st).opacity) < .05) gsap.set(st, { opacity: 1, y: 0 });
+      $$('.band__fig, .shot').forEach(function (el) {
+        var cp = getComputedStyle(el).clipPath;
+        if (cp && cp.indexOf('100%') >= 0) gsap.set(el, { clipPath: 'none' });
+      });
+    }
+    window.addEventListener('resize', function () {
+      clearTimeout(window.__smithRs);
+      window.__smithRs = setTimeout(function () {
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+        rescate();
+      }, 220);
+    }, { passive: true });
+    setTimeout(rescate, 2600);
+    $$('a[href^="#"]').forEach(function (a) {
+      a.addEventListener('click', function () { setTimeout(rescate, 900); });
     });
   }
 

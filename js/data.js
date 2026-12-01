@@ -7,6 +7,7 @@ window.SMITH_CONFIG = {
   supabaseUrl: "https://hdikgthuxtyplhhnexlm.supabase.co",
   supabaseKey: "sb_publishable_49gXpTJKcXx-tEETRIY0iA_N4TJU05A",
   whatsapp: "50686603177",
+  heroVideo: "ib4DD5vpxYU",   // video de fondo del hero
 
   /* Mix que suena al entrar. El navegador no deja arrancar audio solo:
      el boton del preloader es el gesto que lo habilita. */

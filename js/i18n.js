@@ -80,7 +80,7 @@ window.SMITH_I18N = {
     prefCookies: 'Preferencias de cookies',
     mixDe: 'Mix de Smith',
     ckTitulo: 'Contenido de terceros',
-    ckTexto: 'Para que suene el mix y se vean los reels, este sitio carga reproductores de <strong>SoundCloud</strong> e <strong>Instagram</strong>, que guardan cookies propias. Sin tu permiso no se cargan y el resto del sitio funciona igual.',
+    ckTexto: 'Para que suene el mix, corra el video y se vean los reels, este sitio carga reproductores de <strong>SoundCloud</strong>, <strong>Instagram</strong> y <strong>YouTube</strong>, que guardan cookies propias. Sin tu permiso no se cargan y el resto del sitio funciona igual.',
     ckOk: 'Aceptar',
     ckNo: 'Solo lo esencial'
   },
@@ -160,7 +160,7 @@ window.SMITH_I18N = {
     prefCookies: 'Cookie preferences',
     mixDe: "Smith's mix",
     ckTitulo: 'Third-party content',
-    ckTexto: 'To play the mix and show the reels, this site loads players from <strong>SoundCloud</strong> and <strong>Instagram</strong>, which store their own cookies. Without your permission they are not loaded and the rest of the site works the same.',
+    ckTexto: 'To play the mix, run the video and show the reels, this site loads players from <strong>SoundCloud</strong>, <strong>Instagram</strong> and <strong>YouTube</strong>, which store their own cookies. Without your permission they are not loaded and the rest of the site works the same.',
     ckOk: 'Accept',
     ckNo: 'Essential only'
   }
