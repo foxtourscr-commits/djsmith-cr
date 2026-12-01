@@ -10,6 +10,8 @@ window.SMITH_I18N = {
     navAgenda: 'Agenda', navGaleria: 'Galería', navContrat: 'Contrataciones',
     heroScroll: 'Bajá el volumen del mundo',
     heroStat: 'TikTok',
+    heroRol: 'Dancehall · Costa Rica',
+    heroRol: 'Dancehall · Costa Rica',
 
     manifiesto: 'No pincho playlists. Selecciono. Tengo el archivo del dancehall en la cabeza — del Passa Passa de los 2000 al basshall de hoy — y lo suelto según lo que pida la pista, no según lo que pida el algoritmo.',
 

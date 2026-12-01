@@ -183,9 +183,10 @@
      HERO
      ------------------------------------------------------------------ */
   function heroIn() {
-    if (!tieneGSAP) { var m = $('#heroMark'); if (m) m.style.opacity = 1; return; }
+    if (!tieneGSAP) return;
     var tl = gsap.timeline();
-    tl.fromTo('#heroMark', { opacity: 0, y: 70, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: 'power4.out' })
+    tl.fromTo('#heroName span', { yPercent: 108 }, { yPercent: 0, duration: 1.1, stagger: .08, ease: 'power4.out' })
+      .fromTo('.hero__rol', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, ease: 'power3.out' }, .5)
       .fromTo('.hero__foot > *', { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .8, stagger: .12, ease: 'power3.out' }, .3)
       .fromTo('.nav > *', { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: .7, stagger: .08, ease: 'power3.out' }, .2);
 
