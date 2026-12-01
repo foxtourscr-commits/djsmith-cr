@@ -273,7 +273,10 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 }
 .band__mark{
   position:absolute; top:44%; left:50%; width:min(1600px,132vw); height:auto;
-  transform:translate(-50%,-50%); color:rgba(11,11,10,.16); pointer-events:none;
+  transform:translate(-50%,-50%); pointer-events:none;
+  /* fill explicito: este svg no lleva la clase .mark, y en negro pleno la
+     figura de ropa oscura se perdia encima del logotipo */
+  fill:rgba(11,11,10,.26);
 }
 /* la figura sangra por el borde inferior, como en la referencia */
 .band__shot{
