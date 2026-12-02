@@ -149,6 +149,27 @@
     </div>
     <button class="btn" type="submit" id="btnEntrar">Entrar</button>
     <button class="btn btn--linea" type="button" id="btnOlvide" style="margin-left:8px">Olvidé la clave</button>
+    <p class="nota" style="margin-top:18px">
+      ¿Primera vez? <button type="button" id="btnIrRegistro"
+        style="background:none;border:0;color:var(--acido);cursor:pointer;font:inherit;text-decoration:underline;padding:0">Creá tu cuenta</button>
+    </p>
+  </form>
+
+  <form id="formRegistro" class="oculto">
+    <div class="campo">
+      <label for="regCorreo">Tu correo</label>
+      <input id="regCorreo" type="email" autocomplete="username" required>
+    </div>
+    <div class="campo">
+      <label for="regClave">Elegí una contraseña</label>
+      <input id="regClave" type="password" autocomplete="new-password" minlength="8" required>
+      <p class="nota">Mínimo 8 caracteres.</p>
+    </div>
+    <button class="btn" type="submit" id="btnRegistro">Crear cuenta</button>
+    <p class="nota" style="margin-top:18px">
+      ¿Ya tenés cuenta? <button type="button" id="btnIrEntrar"
+        style="background:none;border:0;color:var(--acido);cursor:pointer;font:inherit;text-decoration:underline;padding:0">Entrá acá</button>
+    </p>
   </form>
 
   <form id="formClave" class="oculto" style="margin-top:26px;padding-top:22px;border-top:var(--linea)">
@@ -281,11 +302,24 @@
 
   /* ---------------- sesion ---------------- */
   function mostrarPanel(sesion) {
-    $('#pantallaEntrar').classList.add('oculto');
-    $('#pantallaPanel').classList.remove('oculto');
-    $('#quien').textContent = sesion.user.email;
-    cargarFechas();
-    cargarSolicitudes();
+    // Tener cuenta no alcanza: el correo tiene que estar autorizado.
+    // Si no lo esta, decirlo claro vale mas que una lista vacia sin explicacion.
+    sb.rpc('es_admin').then(function (r) {
+      if (r.error || r.data !== true) {
+        aviso($('#avisoEntrar'),
+          'Tu cuenta (' + sesion.user.email + ') está creada y confirmada, pero todavía no tiene permiso ' +
+          'para editar. Pasá ese correo para habilitarlo.');
+        $('#formEntrar').classList.remove('oculto');
+        $('#formRegistro').classList.add('oculto');
+        sb.auth.signOut();
+        return;
+      }
+      $('#pantallaEntrar').classList.add('oculto');
+      $('#pantallaPanel').classList.remove('oculto');
+      $('#quien').textContent = sesion.user.email;
+      cargarFechas();
+      cargarSolicitudes();
+    });
   }
   function mostrarEntrar() {
     $('#pantallaPanel').classList.add('oculto');
@@ -311,6 +345,38 @@
 
   $('#btnSalir').addEventListener('click', function () {
     sb.auth.signOut().then(mostrarEntrar);
+  });
+
+  /* ---------------- crear cuenta ---------------- */
+  function verRegistro(si) {
+    $('#formEntrar').classList.toggle('oculto', si);
+    $('#formRegistro').classList.toggle('oculto', !si);
+    aviso($('#avisoEntrar'), '');
+  }
+  $('#btnIrRegistro').addEventListener('click', function () { verRegistro(true); });
+  $('#btnIrEntrar').addEventListener('click', function () { verRegistro(false); });
+
+  $('#formRegistro').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('#btnRegistro');
+    var correo = $('#regCorreo').value.trim();
+    b.disabled = true; b.textContent = 'Creando…';
+    aviso($('#avisoEntrar'), '');
+    sb.auth.signUp({
+      email: correo,
+      password: $('#regClave').value,
+      options: { emailRedirectTo: location.origin + '/panel' }
+    }).then(function (r) {
+      b.disabled = false; b.textContent = 'Crear cuenta';
+      if (r.error) { aviso($('#avisoEntrar'), 'No se pudo crear: ' + r.error.message); return; }
+      if (r.data && r.data.session) { mostrarPanel(r.data.session); return; }
+      verRegistro(false);
+      $('#correo').value = correo;
+      aviso($('#avisoEntrar'),
+        'Cuenta creada. Te mandamos un correo a ' + correo + ' para confirmarla: abrilo, ' +
+        'tocá el enlace y después entrá acá con esa misma contraseña. Si no llega en unos ' +
+        'minutos, mirá en spam.', true);
+    });
   });
 
   /* ---------------- recuperar la clave ---------------- */
