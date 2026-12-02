@@ -1151,9 +1151,13 @@
         var cp = getComputedStyle(el).clipPath;
         if (cp && cp.indexOf('100%') >= 0) gsap.set(el, { clipPath: 'none' });
       });
+      // Ojo: en el bloque "Quien es" la opacidad 0 es legitima mientras el
+      // elemento no ha entrado. Solo se rescata lo que ya deberia verse.
       $$('#trayectoria .sect__head, #trayectoria .bio__texto p, #trayectoria .track, #trayectoria .bio__rotulo')
         .forEach(function (el) {
-          if (parseFloat(getComputedStyle(el).opacity) < .05) {
+          var r = el.getBoundingClientRect();
+          var dentro = r.bottom > window.innerHeight * .25 && r.top < window.innerHeight * .75;
+          if (dentro && parseFloat(getComputedStyle(el).opacity) < .05) {
             gsap.set(el, { opacity: 1, x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0 });
           }
         });
