@@ -468,6 +468,35 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 .sound__aside em{ font-family:var(--tipo-serif); font-style:italic; font-size:17px; color:var(--crema) }
 @media (max-width:980px){ .sound__wrap{ grid-template-columns:1fr } }
 
+/* =====================  QUIEN ES  =====================
+   Reutiliza .sect__head y las filas .track de la lista de mixtapes:
+   no introduce tipografias, colores ni bordes nuevos. */
+.bio{ background:var(--negro); padding:clamp(50px,7vw,100px) 0; position:relative; z-index:3 }
+.bio__wrap{
+  width:var(--ancho); margin:0 auto; display:grid; grid-template-columns:1fr;
+  gap:clamp(26px,4vw,60px); align-items:start;
+}
+.bio__texto p{ margin:0 0 clamp(14px,1.6vw,20px); max-width:58ch; color:var(--gris) }
+.bio__texto p:first-child{ color:var(--crema) }
+.bio__marcas{ margin-top:clamp(22px,3vw,34px) !important; max-width:none !important }
+.bio__marcas span{
+  display:block; font-size:11px; font-weight:800; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--gris); margin-bottom:9px;
+}
+.bio__marcas b{
+  display:block; font-family:var(--tipo-titulo); font-weight:400;
+  font-size:clamp(16px,1.7vw,22px); letter-spacing:.02em; color:var(--crema);
+  text-transform:uppercase; line-height:1.35;
+}
+.bio__rotulo{
+  display:block; font-size:11px; font-weight:800; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--gris); margin:clamp(22px,3vw,34px) 0 10px;
+}
+.bio__listas > .bio__rotulo:first-child{ margin-top:0 }
+.bio__listas .track{ padding:clamp(13px,1.5vw,18px) 0 }
+.bio__listas .track__name{ font-size:clamp(19px,2.1vw,30px) }
+@media (min-width:1000px){ .bio__wrap{ grid-template-columns:1fr 1.15fr } }
+
 /* =====================  AGENDA  ===================== */
 .agenda{ background:var(--negro); padding:clamp(50px,7vw,100px) 0; position:relative; z-index:3 }
 .agenda__list{ width:var(--ancho); margin:0 auto; border-top:var(--borde) }
