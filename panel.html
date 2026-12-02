@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · DJ Smith</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --negro:#0B0B0A; --negro-2:#141311; --crema:#F4F1E8; --acido:#E3FF4F;
+    --gris:#8A877E; --gris-osc:#6F6B60; --rojo:#FF6B5A;
+    --linea:1px solid rgba(244,241,232,.14);
+    --titulo:'Anton','Arial Narrow',sans-serif;
+    --texto:'Archivo',system-ui,sans-serif;
+  }
+  *{ box-sizing:border-box }
+  body{
+    margin:0; background:var(--negro); color:var(--crema);
+    font-family:var(--texto); font-size:16px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ margin:0; font-family:var(--titulo); font-weight:400; text-transform:uppercase; line-height:.9 }
+  a{ color:var(--acido) }
+  .envoltura{ width:min(1080px,92vw); margin:0 auto; padding:28px 0 90px }
+
+  /* ---------- barra ---------- */
+  .barra{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:18px 0; border-bottom:var(--linea); margin-bottom:28px;
+  }
+  .barra h1{ font-size:clamp(26px,4vw,38px) }
+  .barra small{ display:block; font-family:var(--texto); font-size:11px; font-weight:800;
+                letter-spacing:.18em; color:var(--gris); text-transform:uppercase; margin-top:7px }
+
+  /* ---------- controles ---------- */
+  .btn{
+    font-family:var(--texto); font-size:11px; font-weight:800; letter-spacing:.16em;
+    text-transform:uppercase; padding:11px 18px; border:1.5px solid var(--acido);
+    background:var(--acido); color:var(--negro); cursor:pointer; border-radius:2px;
+    transition:background .2s, color .2s;
+  }
+  .btn:hover{ background:transparent; color:var(--acido) }
+  .btn[disabled]{ opacity:.5; cursor:default }
+  .btn--linea{ background:transparent; color:var(--crema); border-color:rgba(244,241,232,.3) }
+  .btn--linea:hover{ border-color:var(--crema); color:var(--crema) }
+  .btn--riesgo{ background:transparent; color:var(--rojo); border-color:rgba(255,107,90,.45) }
+  .btn--riesgo:hover{ background:var(--rojo); color:var(--negro); border-color:var(--rojo) }
+  .btn--mini{ padding:7px 12px; font-size:10px; letter-spacing:.12em }
+
+  label{ display:block; font-size:10px; font-weight:800; letter-spacing:.18em;
+         text-transform:uppercase; color:var(--gris); margin-bottom:7px }
+  input[type=text], input[type=date], input[type=email], input[type=password], input[type=url]{
+    width:100%; padding:12px 13px; background:var(--negro-2); color:var(--crema);
+    border:var(--linea); border-radius:3px; font-family:var(--texto); font-size:15px;
+  }
+  input:focus{ outline:2px solid var(--acido); outline-offset:1px }
+  .campo{ margin-bottom:16px }
+  .fila{ display:grid; gap:16px }
+  @media (min-width:720px){ .fila--2{ grid-template-columns:1fr 1fr } .fila--3{ grid-template-columns:1fr 1fr 1fr } }
+
+  .nota{ font-size:13px; color:var(--gris); margin:8px 0 0 }
+  .aviso{ padding:12px 14px; border-radius:3px; font-size:14px; margin:0 0 18px }
+  .aviso--mal{ background:rgba(255,107,90,.12); border:1px solid rgba(255,107,90,.4); color:var(--rojo) }
+  .aviso--bien{ background:rgba(227,255,79,.1); border:1px solid rgba(227,255,79,.4); color:var(--acido) }
+
+  /* ---------- entrar ---------- */
+  .entrar{ max-width:380px; margin:14vh auto; padding:0 22px }
+  .entrar h1{ font-size:40px; margin-bottom:6px }
+  .entrar p{ color:var(--gris); font-size:14px; margin:0 0 26px }
+
+  /* ---------- pestanas ---------- */
+  .pestanas{ display:flex; gap:6px; margin-bottom:24px; border-bottom:var(--linea) }
+  .pestana{
+    background:none; border:0; border-bottom:2px solid transparent; cursor:pointer;
+    font-family:var(--texto); font-size:11px; font-weight:800; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--gris); padding:12px 14px; margin-bottom:-1px;
+  }
+  .pestana[aria-selected=true]{ color:var(--acido); border-bottom-color:var(--acido) }
+
+  /* ---------- tarjeta de formulario ---------- */
+  .tarjeta{ background:var(--negro-2); border:var(--linea); border-radius:5px; padding:clamp(18px,3vw,26px); margin-bottom:30px }
+  .tarjeta h2{ font-size:20px; margin-bottom:20px }
+
+  /* subir flyer */
+  .soltar{
+    display:flex; align-items:center; gap:16px; padding:14px;
+    border:1.5px dashed rgba(244,241,232,.26); border-radius:4px; cursor:pointer;
+    transition:border-color .2s, background .2s;
+  }
+  .soltar:hover, .soltar.encima{ border-color:var(--acido); background:rgba(227,255,79,.05) }
+  .soltar input{ display:none }
+  .soltar__ojo{
+    width:72px; aspect-ratio:4/5; flex:none; border-radius:3px; object-fit:cover;
+    background:rgba(244,241,232,.07); border:var(--linea);
+  }
+  .soltar__txt{ font-size:13px; color:var(--gris) }
+  .soltar__txt b{ display:block; color:var(--crema); font-size:14px; margin-bottom:3px }
+
+  /* ---------- lista ---------- */
+  .fecha{
+    display:grid; grid-template-columns:auto 1fr auto; gap:16px; align-items:center;
+    padding:15px 0; border-bottom:var(--linea);
+  }
+  .fecha__flyer{ width:58px; aspect-ratio:4/5; object-fit:cover; border-radius:3px;
+                 background:rgba(244,241,232,.07); border:var(--linea) }
+  .fecha__cuando{ font-size:12px; font-weight:800; letter-spacing:.1em; color:var(--acido); text-transform:uppercase }
+  .fecha__donde{ font-family:var(--titulo); font-size:21px; text-transform:uppercase; margin:4px 0 2px }
+  .fecha__meta{ font-size:12px; color:var(--gris) }
+  .fecha__acc{ display:flex; gap:7px; flex-wrap:wrap; justify-content:flex-end }
+  .marca{ display:inline-block; font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+          padding:3px 7px; border-radius:2px; margin-left:7px; vertical-align:middle }
+  .marca--borrador{ background:rgba(255,107,90,.16); color:var(--rojo) }
+  .marca--pasada{ background:rgba(138,135,126,.18); color:var(--gris) }
+  @media (max-width:640px){
+    .fecha{ grid-template-columns:auto 1fr; }
+    .fecha__acc{ grid-column:1 / -1; justify-content:flex-start }
+  }
+
+  .vacio{ padding:34px 0; color:var(--gris); text-align:center }
+
+  /* ---------- solicitudes ---------- */
+  .sol{ padding:15px 0; border-bottom:var(--linea) }
+  .sol__top{ display:flex; justify-content:space-between; gap:14px; align-items:baseline; flex-wrap:wrap }
+  .sol__nom{ font-family:var(--titulo); font-size:19px; text-transform:uppercase }
+  .sol__cuando{ font-size:12px; color:var(--gris-osc) }
+  .sol__datos{ font-size:13px; color:var(--gris); margin-top:5px }
+  .sol__msg{ font-size:14px; margin-top:9px; color:var(--crema) }
+  .oculto{ display:none !important }
+</style>
+</head>
+<body>
+
+<!-- ============ ENTRAR ============ -->
+<section class="entrar" id="pantallaEntrar">
+  <h1>Panel</h1>
+  <p>DJ Smith · gestión de fechas</p>
+  <div id="avisoEntrar"></div>
+  <form id="formEntrar">
+    <div class="campo">
+      <label for="correo">Correo</label>
+      <input id="correo" type="email" autocomplete="username" required>
+    </div>
+    <div class="campo">
+      <label for="clave">Contraseña</label>
+      <input id="clave" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn" type="submit" id="btnEntrar">Entrar</button>
+  </form>
+</section>
+
+<!-- ============ PANEL ============ -->
+<div class="envoltura oculto" id="pantallaPanel">
+
+  <div class="barra">
+    <div>
+      <h1>Panel</h1>
+      <small id="quien"></small>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a class="btn btn--linea" href="/" target="_blank" rel="noopener" style="text-decoration:none">Ver sitio</a>
+      <button class="btn btn--linea" type="button" id="btnSalir">Salir</button>
+    </div>
+  </div>
+
+  <div class="pestanas" role="tablist">
+    <button class="pestana" role="tab" aria-selected="true"  data-vista="fechas">Fechas</button>
+    <button class="pestana" role="tab" aria-selected="false" data-vista="solicitudes">Solicitudes <span id="contSol"></span></button>
+  </div>
+
+  <!-- ---- FECHAS ---- -->
+  <section id="vistaFechas">
+    <div class="tarjeta">
+      <h2 id="tituloForm">Nueva fecha</h2>
+      <div id="avisoFecha"></div>
+      <form id="formFecha">
+        <input type="hidden" id="fId">
+        <div class="fila fila--3">
+          <div class="campo">
+            <label for="fFecha">Fecha</label>
+            <input id="fFecha" type="date" required>
+          </div>
+          <div class="campo">
+            <label for="fVenue">Lugar</label>
+            <input id="fVenue" type="text" placeholder="La Concha de la Lora" required>
+          </div>
+          <div class="campo">
+            <label for="fCiudad">Ciudad</label>
+            <input id="fCiudad" type="text" placeholder="San José">
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="fEntradas">Link de entradas <span style="text-transform:none;letter-spacing:0">(opcional)</span></label>
+          <input id="fEntradas" type="url" placeholder="https://...">
+        </div>
+
+        <div class="campo">
+          <label>Flyer</label>
+          <label class="soltar" id="zonaFlyer">
+            <input type="file" id="fArchivo" accept="image/*">
+            <img class="soltar__ojo" id="ojoFlyer" alt="">
+            <span class="soltar__txt">
+              <b id="txtFlyer">Tocá acá para subir el flyer</b>
+              Se reduce y se convierte a WebP automáticamente. JPG, PNG o WebP.
+            </span>
+          </label>
+          <p class="nota" id="notaFlyer"></p>
+        </div>
+
+        <div class="campo">
+          <label style="display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--crema)">
+            <input type="checkbox" id="fPublicado" checked style="width:17px;height:17px;accent-color:var(--acido)">
+            Mostrar en el sitio
+          </label>
+        </div>
+
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn" type="submit" id="btnGuardar">Guardar fecha</button>
+          <button class="btn btn--linea oculto" type="button" id="btnCancelar">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <h2 style="font-size:17px;margin-bottom:6px">Fechas cargadas</h2>
+    <div id="listaFechas"><p class="vacio">Cargando…</p></div>
+  </section>
+
+  <!-- ---- SOLICITUDES ---- -->
+  <section id="vistaSolicitudes" class="oculto">
+    <div id="listaSol"><p class="vacio">Cargando…</p></div>
+  </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CFG = window.SMITH_CONFIG || {};
+  var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
+  var $ = function (s) { return document.querySelector(s); };
+
+  var flyerNuevo = null;   // Blob listo para subir
+  var flyerActual = '';    // URL ya guardada en la fila
+
+  function aviso(caja, texto, bien) {
+    caja.innerHTML = texto
+      ? '<p class="aviso ' + (bien ? 'aviso--bien' : 'aviso--mal') + '">' + esc(texto) + '</p>'
+      : '';
+  }
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fechaLarga(iso) {
+    if (!iso) return '';
+    var d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString('es-CR', { weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' });
+  }
+  function hoyISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  /* ---------------- sesion ---------------- */
+  function mostrarPanel(sesion) {
+    $('#pantallaEntrar').classList.add('oculto');
+    $('#pantallaPanel').classList.remove('oculto');
+    $('#quien').textContent = sesion.user.email;
+    cargarFechas();
+    cargarSolicitudes();
+  }
+  function mostrarEntrar() {
+    $('#pantallaPanel').classList.add('oculto');
+    $('#pantallaEntrar').classList.remove('oculto');
+  }
+
+  sb.auth.getSession().then(function (r) {
+    if (r.data && r.data.session) mostrarPanel(r.data.session);
+  });
+
+  $('#formEntrar').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('#btnEntrar');
+    b.disabled = true; b.textContent = 'Entrando…';
+    aviso($('#avisoEntrar'), '');
+    sb.auth.signInWithPassword({ email: $('#correo').value.trim(), password: $('#clave').value })
+      .then(function (r) {
+        b.disabled = false; b.textContent = 'Entrar';
+        if (r.error) { aviso($('#avisoEntrar'), 'No entró: ' + r.error.message); return; }
+        mostrarPanel(r.data.session);
+      });
+  });
+
+  $('#btnSalir').addEventListener('click', function () {
+    sb.auth.signOut().then(mostrarEntrar);
+  });
+
+  /* ---------------- pestanas ---------------- */
+  Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (p) {
+    p.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (o) {
+        o.setAttribute('aria-selected', String(o === p));
+      });
+      var f = p.dataset.vista === 'fechas';
+      $('#vistaFechas').classList.toggle('oculto', !f);
+      $('#vistaSolicitudes').classList.toggle('oculto', f);
+    });
+  });
+
+  /* ---------------- flyer: achicar antes de subir ---------------- */
+  function prepararImagen(file) {
+    return new Promise(function (ok, mal) {
+      var img = new Image();
+      img.onload = function () {
+        var MAX = 1400;
+        var e = Math.min(1, MAX / Math.max(img.width, img.height));
+        var w = Math.round(img.width * e), h = Math.round(img.height * e);
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(img.src);
+        c.toBlob(function (b) {
+          if (!b) { mal(new Error('no se pudo procesar la imagen')); return; }
+          ok({ blob: b, w: w, h: h });
+        }, 'image/webp', 0.86);
+      };
+      img.onerror = function () { mal(new Error('ese archivo no es una imagen')); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  var zona = $('#zonaFlyer');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.add('encima'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.remove('encima'); });
+  });
+  zona.addEventListener('drop', function (e) {
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) tomarArchivo(e.dataTransfer.files[0]);
+  });
+  $('#fArchivo').addEventListener('change', function () {
+    if (this.files && this.files[0]) tomarArchivo(this.files[0]);
+  });
+
+  function tomarArchivo(file) {
+    $('#notaFlyer').textContent = 'Procesando…';
+    prepararImagen(file).then(function (r) {
+      flyerNuevo = r.blob;
+      $('#ojoFlyer').src = URL.createObjectURL(r.blob);
+      $('#txtFlyer').textContent = 'Flyer listo — tocá de nuevo para cambiarlo';
+      $('#notaFlyer').textContent = r.w + '×' + r.h + ' px · ' + Math.round(r.blob.size / 1024) + ' KB';
+    }).catch(function (err) {
+      flyerNuevo = null;
+      $('#notaFlyer').textContent = err.message;
+    });
+  }
+
+  function subirFlyer(venue) {
+    if (!flyerNuevo) return Promise.resolve(flyerActual || null);
+    var slug = String(venue || 'flyer').toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'flyer';
+    var nombre = Date.now() + '-' + slug + '.webp';
+    return sb.storage.from('flyers').upload(nombre, flyerNuevo, { contentType: 'image/webp', upsert: false })
+      .then(function (r) {
+        if (r.error) throw r.error;
+        return sb.storage.from('flyers').getPublicUrl(nombre).data.publicUrl;
+      });
+  }
+
+  /* ---------------- fechas ---------------- */
+  function limpiarForm() {
+    $('#formFecha').reset();
+    $('#fId').value = '';
+    $('#fPublicado').checked = true;
+    flyerNuevo = null; flyerActual = '';
+    $('#ojoFlyer').removeAttribute('src');
+    $('#txtFlyer').textContent = 'Tocá acá para subir el flyer';
+    $('#notaFlyer').textContent = '';
+    $('#tituloForm').textContent = 'Nueva fecha';
+    $('#btnGuardar').textContent = 'Guardar fecha';
+    $('#btnCancelar').classList.add('oculto');
+    aviso($('#avisoFecha'), '');
+  }
+  $('#btnCancelar').addEventListener('click', limpiarForm);
+
+  $('#formFecha').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('#btnGuardar');
+    b.disabled = true; b.textContent = 'Guardando…';
+    aviso($('#avisoFecha'), '');
+
+    var venue = $('#fVenue').value.trim();
+    subirFlyer(venue).then(function (url) {
+      var fila = {
+        fecha: $('#fFecha').value,
+        venue: venue,
+        ciudad: $('#fCiudad').value.trim() || null,
+        url_entradas: $('#fEntradas').value.trim() || null,
+        flyer_url: url || null,
+        publicado: $('#fPublicado').checked
+      };
+      var id = $('#fId').value;
+      return id
+        ? sb.from('shows').update(fila).eq('id', id)
+        : sb.from('shows').insert([fila]);
+    }).then(function (r) {
+      b.disabled = false; b.textContent = $('#fId').value ? 'Guardar cambios' : 'Guardar fecha';
+      if (r && r.error) { aviso($('#avisoFecha'), 'No se guardó: ' + r.error.message); return; }
+      limpiarForm();
+      aviso($('#avisoFecha'), 'Listo, ya está en el sitio.', true);
+      cargarFechas();
+    }).catch(function (err) {
+      b.disabled = false; b.textContent = 'Guardar fecha';
+      aviso($('#avisoFecha'), 'No se guardó: ' + (err.message || err));
+    });
+  });
+
+  function cargarFechas() {
+    sb.from('shows').select('*').order('fecha', { ascending: true }).then(function (r) {
+      var caja = $('#listaFechas');
+      if (r.error) { caja.innerHTML = '<p class="vacio">No se pudo cargar: ' + esc(r.error.message) + '</p>'; return; }
+      var d = r.data || [];
+      if (!d.length) { caja.innerHTML = '<p class="vacio">Todavía no hay fechas cargadas.</p>'; return; }
+      var hoy = hoyISO();
+      caja.innerHTML = d.map(function (s) {
+        var marcas = '';
+        if (!s.publicado) marcas += '<span class="marca marca--borrador">borrador</span>';
+        if (s.fecha < hoy) marcas += '<span class="marca marca--pasada">ya pasó</span>';
+        return '<div class="fecha">' +
+          (s.flyer_url
+            ? '<img class="fecha__flyer" src="' + esc(s.flyer_url) + '" alt="">'
+            : '<span class="fecha__flyer"></span>') +
+          '<div>' +
+            '<div class="fecha__cuando">' + esc(fechaLarga(s.fecha)) + marcas + '</div>' +
+            '<div class="fecha__donde">' + esc(s.venue || '') + '</div>' +
+            '<div class="fecha__meta">' + esc(s.ciudad || '—') +
+              (s.url_entradas ? ' · con link de entradas' : '') + '</div>' +
+          '</div>' +
+          '<div class="fecha__acc">' +
+            '<button class="btn btn--linea btn--mini" data-editar="' + s.id + '">Editar</button>' +
+            '<button class="btn btn--riesgo btn--mini" data-borrar="' + s.id + '">Borrar</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      Array.prototype.forEach.call(caja.querySelectorAll('[data-editar]'), function (b) {
+        b.addEventListener('click', function () {
+          var s = d.filter(function (x) { return String(x.id) === b.dataset.editar; })[0];
+          if (!s) return;
+          $('#fId').value = s.id;
+          $('#fFecha').value = s.fecha || '';
+          $('#fVenue').value = s.venue || '';
+          $('#fCiudad').value = s.ciudad || '';
+          $('#fEntradas').value = s.url_entradas || '';
+          $('#fPublicado').checked = !!s.publicado;
+          flyerNuevo = null;
+          flyerActual = s.flyer_url || '';
+          if (flyerActual) {
+            $('#ojoFlyer').src = flyerActual;
+            $('#txtFlyer').textContent = 'Ya tiene flyer — tocá para reemplazarlo';
+          } else {
+            $('#ojoFlyer').removeAttribute('src');
+            $('#txtFlyer').textContent = 'Tocá acá para subir el flyer';
+          }
+          $('#notaFlyer').textContent = '';
+          $('#tituloForm').textContent = 'Editando fecha';
+          $('#btnGuardar').textContent = 'Guardar cambios';
+          $('#btnCancelar').classList.remove('oculto');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      Array.prototype.forEach.call(caja.querySelectorAll('[data-borrar]'), function (b) {
+        b.addEventListener('click', function () {
+          var s = d.filter(function (x) { return String(x.id) === b.dataset.borrar; })[0];
+          if (!s) return;
+          if (!window.confirm('¿Borrar la fecha de ' + (s.venue || '') + '? No se puede deshacer.')) return;
+          sb.from('shows').delete().eq('id', s.id).then(function (r) {
+            if (r.error) { window.alert('No se pudo borrar: ' + r.error.message); return; }
+            cargarFechas();
+          });
+        });
+      });
+    });
+  }
+
+  /* ---------------- solicitudes de contratacion ---------------- */
+  function cargarSolicitudes() {
+    sb.from('solicitudes').select('*').order('creado_en', { ascending: false }).then(function (r) {
+      var caja = $('#listaSol');
+      if (r.error) { caja.innerHTML = '<p class="vacio">No se pudo cargar: ' + esc(r.error.message) + '</p>'; return; }
+      var d = r.data || [];
+      $('#contSol').textContent = d.length ? '(' + d.length + ')' : '';
+      if (!d.length) { caja.innerHTML = '<p class="vacio">Sin solicitudes por ahora.</p>'; return; }
+      caja.innerHTML = d.map(function (s) {
+        var cuando = s.creado_en ? new Date(s.creado_en).toLocaleDateString('es-CR',
+          { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+        var partes = [];
+        if (s.fecha_evento) partes.push(fechaLarga(s.fecha_evento));
+        if (s.tipo_evento) partes.push(s.tipo_evento);
+        if (s.lugar) partes.push(s.lugar);
+        return '<div class="sol">' +
+          '<div class="sol__top">' +
+            '<span class="sol__nom">' + esc(s.nombre || '') + '</span>' +
+            '<span class="sol__cuando">' + esc(cuando) + '</span>' +
+          '</div>' +
+          '<div class="sol__datos">' + esc(s.contacto || '') +
+            (partes.length ? ' · ' + esc(partes.join(' · ')) : '') + '</div>' +
+          (s.mensaje ? '<p class="sol__msg">' + esc(s.mensaje) + '</p>' : '') +
+        '</div>';
+      }).join('');
+    });
+  }
+})();
+</script>
+</body>
+</html>

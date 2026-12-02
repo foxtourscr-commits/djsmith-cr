@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /panel
+Disallow: /panel.html
+
+Sitemap: https://djsmith-cr.vercel.app/sitemap.xml

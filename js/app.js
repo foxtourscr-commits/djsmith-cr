@@ -292,10 +292,22 @@
      MARQUEE
      ------------------------------------------------------------------ */
   function initMarquee() {
-    var t = $('#marquee');
-    if (!t || !tieneGSAP) return;
-    t.innerHTML += t.innerHTML;
-    gsap.to(t, { xPercent: -50, duration: 26, ease: 'none', repeat: -1 });
+    if (!tieneGSAP) return;
+    var pistas = $$('#marquee, [data-marquee]');
+    pistas.forEach(function (t) {
+      if (t.dataset.montada) return;
+      t.dataset.montada = '1';
+      t.innerHTML += t.innerHTML;
+      // data-marquee negativo = corre al otro lado; el numero es la duracion
+      var v = parseFloat(t.getAttribute('data-marquee') || '26');
+      var dur = Math.abs(v) || 26;
+      if (v < 0) {
+        gsap.set(t, { xPercent: -50 });
+        gsap.to(t, { xPercent: 0, duration: dur, ease: 'none', repeat: -1 });
+      } else {
+        gsap.to(t, { xPercent: -50, duration: dur, ease: 'none', repeat: -1 });
+      }
+    });
   }
 
   /* ------------------------------------------------------------------
@@ -327,6 +339,13 @@
       return v + 'K';
     }
     return String(n);
+  }
+
+  // Lo que venga de la base entra al HTML como texto, nunca como marcado
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function initCounters() {
     $$('[data-count]').forEach(function (el) {
@@ -822,14 +841,23 @@
       var f = s.fecha ? new Date(s.fecha + 'T00:00:00') : null;
       var loc = Lang.get() === 'en' ? 'en-US' : 'es-CR';
       var txt = f ? f.toLocaleDateString(loc, { day: '2-digit', month: 'long' }) : (s.fecha_texto || '');
-      return '<div class="show">' +
+      var flyer = s.flyer_url
+        ? '<a class="show__flyer" href="' + esc(s.flyer_url) + '" target="_blank" rel="noopener" data-cursor="' + T('verFlyer') + '">' +
+            '<img src="' + esc(s.flyer_url) + '" alt="" loading="lazy">' +
+          '</a>'
+        : '<span class="show__flyer show__flyer--vacio" aria-hidden="true"></span>';
+      var cola = s.url_entradas
+        ? '<a class="show__tix" href="' + esc(s.url_entradas) + '" target="_blank" rel="noopener">' + T('entradas') + '</a>'
+        : '<span class="show__tag">' + esc(s.estado || T('agendaEstado')) + '</span>';
+      return '<div class="show' + (s.flyer_url ? ' show--flyer' : '') + '">' +
+               flyer +
                '<span class="show__date">' + txt + '</span>' +
-               '<span class="show__venue">' + (s.venue || '') +
-                 '<em class="show__city">' + (s.ciudad || '') + '</em>' +
-               '</span>' +
-               '<span class="show__tag">' + (s.estado || T('agendaEstado')) + '</span>' +
+               '<span class="show__venue">' + esc(s.venue || '') +
+                 '<em class="show__city">' + esc(s.ciudad || '') + '</em>' +
+               '</span>' + cola +
              '</div>';
     }).join('');
+    initCursorOn(caja);
   }
 
   function initCursorOn(scope) {
@@ -876,7 +904,16 @@
       }
 
       if (!sb) { porWhatsApp(); return; }
-      sb.from('contrataciones').insert([d])
+      // la tabla guarda fecha_evento / tipo_evento, y una fecha vacia debe ir nula
+      var fila = {
+        nombre: d.nombre,
+        contacto: d.contacto,
+        fecha_evento: d.fecha || null,
+        tipo_evento: d.tipo || null,
+        lugar: d.lugar || null,
+        mensaje: d.mensaje || null
+      };
+      sb.from('solicitudes').insert([fila])
         .then(function (r) {
           if (r && r.error) { porWhatsApp(); return; }
           f.reset();
