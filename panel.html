@@ -510,13 +510,28 @@
         return '<div class="sol">' +
           '<div class="sol__top">' +
             '<span class="sol__nom">' + esc(s.nombre || '') + '</span>' +
-            '<span class="sol__cuando">' + esc(cuando) + '</span>' +
+            '<span class="sol__cuando">' + esc(cuando) +
+              ' <button class="btn btn--riesgo btn--mini" data-borrarSol="' + s.id + '">Borrar</button>' +
+            '</span>' +
           '</div>' +
           '<div class="sol__datos">' + esc(s.contacto || '') +
             (partes.length ? ' · ' + esc(partes.join(' · ')) : '') + '</div>' +
           (s.mensaje ? '<p class="sol__msg">' + esc(s.mensaje) + '</p>' : '') +
         '</div>';
       }).join('');
+
+      Array.prototype.forEach.call(caja.querySelectorAll('[data-borrarSol]'), function (b) {
+        b.addEventListener('click', function () {
+          var id = b.getAttribute('data-borrarSol');
+          var s = d.filter(function (x) { return String(x.id) === id; })[0];
+          if (!s) return;
+          if (!window.confirm('¿Borrar la solicitud de ' + (s.nombre || '') + '? No se puede deshacer.')) return;
+          sb.from('solicitudes').delete().eq('id', id).then(function (r) {
+            if (r.error) { window.alert('No se pudo borrar: ' + r.error.message); return; }
+            cargarSolicitudes();
+          });
+        });
+      });
     });
   }
 })();
