@@ -292,22 +292,10 @@
      MARQUEE
      ------------------------------------------------------------------ */
   function initMarquee() {
-    if (!tieneGSAP) return;
-    var pistas = $$('#marquee, [data-marquee]');
-    pistas.forEach(function (t) {
-      if (t.dataset.montada) return;
-      t.dataset.montada = '1';
-      t.innerHTML += t.innerHTML;
-      // data-marquee negativo = corre al otro lado; el numero es la duracion
-      var v = parseFloat(t.getAttribute('data-marquee') || '26');
-      var dur = Math.abs(v) || 26;
-      if (v < 0) {
-        gsap.set(t, { xPercent: -50 });
-        gsap.to(t, { xPercent: 0, duration: dur, ease: 'none', repeat: -1 });
-      } else {
-        gsap.to(t, { xPercent: -50, duration: dur, ease: 'none', repeat: -1 });
-      }
-    });
+    var t = $('#marquee');
+    if (!t || !tieneGSAP) return;
+    t.innerHTML += t.innerHTML;
+    gsap.to(t, { xPercent: -50, duration: 26, ease: 'none', repeat: -1 });
   }
 
   /* ------------------------------------------------------------------

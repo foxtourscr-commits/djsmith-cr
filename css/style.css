@@ -221,57 +221,6 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 .marquee__track span{ font-family:var(--tipo-titulo); font-size:clamp(22px,2.6vw,34px); letter-spacing:.02em; text-transform:uppercase }
 .marquee__track i{ font-style:normal; font-size:12px; opacity:.6 }
 
-/* La marquesina de marcas va en negativo, para no competir con la acida */
-.marquee--marcas{
-  background:var(--negro); color:var(--crema);
-  border-top:1px solid rgba(244,241,232,.16); border-bottom:1px solid rgba(244,241,232,.16);
-  padding:10px 0;
-}
-.marquee--marcas .marquee__track span{ font-size:clamp(15px,1.7vw,22px); opacity:.72 }
-.marquee--marcas .marquee__track i{ opacity:.35 }
-
-/* =====================  TRAYECTORIA  ===================== */
-.bio{ width:var(--ancho); margin:0 auto; padding:clamp(70px,10vw,130px) 0 clamp(46px,6vw,76px) }
-.bio__grid{ display:grid; gap:clamp(34px,5vw,70px) }
-.bio__texto p{
-  margin:0 0 clamp(14px,1.8vw,22px); max-width:62ch;
-  font-size:clamp(16px,1.45vw,20px); line-height:1.62; color:var(--gris);
-}
-.bio__texto p:first-child{ font-size:clamp(19px,2vw,26px); line-height:1.5; color:var(--crema) }
-.bio__datos{ display:grid; gap:clamp(26px,3.4vw,44px) }
-.dato h3{
-  margin:0 0 14px; font-family:inherit; font-size:10px; font-weight:800;
-  letter-spacing:.2em; text-transform:uppercase; color:var(--acido);
-}
-.dato__lista{ list-style:none; margin:0; padding:0; border-top:1px solid rgba(244,241,232,.14) }
-.dato__lista li{
-  display:flex; justify-content:space-between; align-items:baseline; gap:16px;
-  padding:11px 0; border-bottom:1px solid rgba(244,241,232,.14);
-  font-family:var(--tipo-titulo); font-size:clamp(17px,1.7vw,23px); letter-spacing:.01em;
-}
-.dato__lista li em{
-  font-family:var(--tipo-serif); font-style:italic; font-size:clamp(13px,1.1vw,15px);
-  color:var(--gris); white-space:nowrap;
-}
-.dato__pie{ margin:12px 0 0; font-size:13px; line-height:1.55; color:var(--gris-osc) }
-
-@media (min-width:900px){
-  .bio__grid{ grid-template-columns:1fr 1fr; align-items:start }
-  .bio__datos{ grid-template-columns:1fr }
-}
-@media (min-width:1280px){
-  .bio__grid{ grid-template-columns:1.05fr 1fr }
-  .bio__datos{ grid-template-columns:1fr 1fr; gap:clamp(26px,2.6vw,38px) }
-  .dato:first-child{ grid-column:1 / -1 }
-}
-
-.book__mail{
-  display:inline-block; margin-top:16px; font-size:clamp(14px,1.2vw,16px);
-  color:var(--gris); text-decoration:none; border-bottom:1px solid rgba(244,241,232,.28);
-  padding-bottom:2px; transition:color .25s, border-color .25s;
-}
-.book__mail:hover{ color:var(--crema); border-color:var(--acido) }
-
 /* =====================  BLOQUE CLARO  ===================== */
 .light{ background:var(--crema); color:var(--negro); position:relative; z-index:3; overflow:hidden }
 .light__bg{ position:absolute; inset:-8% 0; z-index:0; pointer-events:none }
@@ -530,7 +479,12 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 .show__venue{ font-family:var(--tipo-titulo); font-size:clamp(20px,2.2vw,32px); text-transform:uppercase; line-height:.95 }
 .show__city{ display:block; font-family:var(--tipo-texto); font-size:12px; font-weight:600; letter-spacing:.1em; color:var(--gris); text-transform:uppercase; margin-top:7px }
 .show__tag{ font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; border:1px solid var(--gris); color:var(--gris); padding:6px 10px; white-space:nowrap }
+/* Agenda con flyer. Mientras ninguna fecha traiga uno, la agenda se ve
+   exactamente igual que antes: el hueco no existe. */
+.show__flyer--vacio{ display:none }
 .show--flyer{ grid-template-columns:auto auto 1fr auto }
+.agenda__list:has(.show--flyer) .show{ grid-template-columns:auto auto 1fr auto }
+.agenda__list:has(.show--flyer) .show__flyer--vacio{ display:block; visibility:hidden }
 .show__flyer{
   display:block; width:clamp(54px,6vw,78px); aspect-ratio:4/5; overflow:hidden;
   border-radius:4px; background:rgba(244,241,232,.07); border:1px solid rgba(244,241,232,.14);
@@ -540,11 +494,6 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
   filter:grayscale(1) contrast(1.1); transition:filter .4s, transform .4s;
 }
 .show__flyer:hover img{ filter:none; transform:scale(1.05) }
-.show__flyer--vacio{ display:none }
-/* Si alguna fecha trae flyer, las demas reservan el hueco para que las
-   fechas queden alineadas en columna. Si ninguna lo trae, no aparece. */
-.agenda__list:has(.show--flyer) .show{ grid-template-columns:auto auto 1fr auto }
-.agenda__list:has(.show--flyer) .show__flyer--vacio{ display:block; visibility:hidden }
 .show__tix{
   font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
   background:var(--acido); color:var(--negro); padding:8px 14px; white-space:nowrap;
@@ -553,19 +502,15 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 .show__tix:hover{ background:transparent; color:var(--acido) }
 
 @media (max-width:700px){
-  /* sin flyer: una columna; con flyer: el flyer a la izquierda y el dato apilado */
-  .show{ grid-template-columns:1fr; gap:6px; align-items:start }
-  .show__tag, .show__tix{ justify-self:start; margin-top:8px }
   .show--flyer{
     grid-template-columns:auto 1fr; grid-template-areas:'flyer fecha' 'flyer lugar' 'flyer cola';
-    gap:4px clamp(12px,3vw,18px);
+    gap:4px clamp(12px,3vw,18px); align-items:start;
   }
   .show--flyer .show__flyer{ grid-area:flyer; align-self:center; width:clamp(62px,19vw,86px) }
   .show--flyer .show__date{ grid-area:fecha }
   .show--flyer .show__venue{ grid-area:lugar }
-  .show--flyer .show__tag, .show--flyer .show__tix{ grid-area:cola }
-  /* en movil el hueco vacio sobra: ocupa ancho sin mostrar nada */
-  .agenda__list:has(.show--flyer) .show{ grid-template-columns:1fr }
+  .show--flyer .show__tag, .show--flyer .show__tix{ grid-area:cola; justify-self:start; margin-top:8px }
+  .agenda__list:has(.show--flyer) .show{ grid-template-columns:auto 1fr }
   .agenda__list:has(.show--flyer) .show__flyer--vacio{ display:none }
 }
 
