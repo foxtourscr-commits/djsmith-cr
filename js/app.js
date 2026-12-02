@@ -9,6 +9,7 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var CFG = window.SMITH_CONFIG || {};
   var tieneGSAP = typeof window.gsap !== 'undefined';
+  var sonidoOk = false;   // lo fija el preloader segun como haya entrado
   if (tieneGSAP && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
     // la barra de direcciones del movil cambia el alto y dispara resize:
@@ -547,30 +548,118 @@
       if (e.key === 'ArrowRight') ir(activo + 1);
     });
 
-    // ---- arrastre: mouse, dedo y lapiz, con avance en vivo ----
+    // ---- trinquete: un clic corto cada vez que pasa una tarjeta ----
+    var audio = null;
+    function trinquete() {
+      if (!sonidoOk) return;
+      try {
+        if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === 'suspended') audio.resume();
+        var t = audio.currentTime;
+        // golpe de ruido muy corto y filtrado: suena a tope mecanico,
+        // no a pitido. Se sintetiza, no hay archivo que descargar.
+        var buf = audio.createBuffer(1, 700, audio.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / d.length);
+        var src = audio.createBufferSource(); src.buffer = buf;
+        var bp = audio.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.value = 2300; bp.Q.value = 1.4;
+        var g = audio.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.075, t + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+        src.connect(bp); bp.connect(g); g.connect(audio.destination);
+        src.start(t); src.stop(t + 0.06);
+      } catch (e) { /* sin audio, el carrusel sigue igual */ }
+    }
+
+    // ---- arrastre con inercia: mouse, dedo y lapiz ----
     var x0 = null, frac = 0, movido = false;
-    function paso() { return Math.max(120, radio() * Math.sin(PASO * Math.PI / 180)); }
+    var vel = 0, tPrev = 0, xPrev = 0, giro = 0, ultimoIdx = 0;
+    var y0 = 0, eje = null;   // null = sin decidir, 'x' gira, 'y' deja pasar el scroll
+
+    // Menos recorrido por tarjeta en tactil: el mismo gesto pasa mas tarjetas.
+    function paso() {
+      var base = Math.max(120, radio() * Math.sin(PASO * Math.PI / 180));
+      return tactil ? base * 0.5 : base;
+    }
+    function avisar() {
+      var ent = Math.round(activo + frac);
+      if (ent !== ultimoIdx) { ultimoIdx = ent; trinquete(); }
+    }
+
+    function asentar() {
+      // se acomoda en la tarjeta mas cercana, sin saltos
+      var destino = Math.round(activo + frac);
+      var desde = frac, delta = (destino - activo) - desde;
+      var t0 = performance.now(), dur = 280;
+      (function suave(n) {
+        var k = Math.min(1, (n - t0) / dur);
+        frac = desde + delta * (1 - Math.pow(1 - k, 3));
+        avisar(); colocar(frac);
+        if (k < 1) giro = requestAnimationFrame(suave);
+        else { frac = 0; giro = 0; ir(destino); }
+      })(t0);
+    }
+
+    function rodar() {
+      cancelAnimationFrame(giro);
+      var ultimo = performance.now();
+      (function marco(ahora) {
+        var dt = Math.min(48, ahora - ultimo); ultimo = ahora;
+        frac += vel * dt;
+        vel *= Math.pow(0.997, dt);          // rozamiento
+        avisar(); colocar(frac);
+        if (Math.abs(vel) > 0.00022) giro = requestAnimationFrame(marco);
+        else asentar();
+      })(performance.now());
+    }
 
     stage.addEventListener('pointerdown', function (e) {
       if (e.target.closest('iframe')) return;
-      x0 = e.clientX; frac = 0; movido = false;
+      cancelAnimationFrame(giro); giro = 0;
+      // si venia girando, se queda donde esta y se sigue desde ahi
+      if (frac) { var aqui = Math.round(activo + frac); frac = 0; ir(aqui); }
+      x0 = e.clientX; y0 = e.clientY; eje = null;
+      xPrev = e.clientX; tPrev = performance.now();
+      vel = 0; frac = 0; movido = false; ultimoIdx = activo;
       stage.classList.add('is-drag');
       stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
     });
+
     stage.addEventListener('pointermove', function (e) {
       if (x0 === null) return;
-      var d = e.clientX - x0;
+      var d = e.clientX - x0, dy = e.clientY - y0;
+
+      // Primero se decide el eje. Si el gesto empieza hacia abajo, el
+      // carrusel se aparta y deja que la pagina siga bajando: con el giro
+      // mas sensible, si no, cualquier scroll lo haria rodar.
+      if (eje === null) {
+        if (Math.abs(d) < 6 && Math.abs(dy) < 6) return;
+        eje = Math.abs(d) > Math.abs(dy) ? 'x' : 'y';
+        if (eje === 'y') { x0 = null; stage.classList.remove('is-drag'); return; }
+      }
       if (Math.abs(d) > 4) movido = true;
       frac = -d / paso();
-      colocar(frac);
+      var ahora = performance.now(), dt = ahora - tPrev;
+      if (dt > 0) {
+        var inst = -(e.clientX - xPrev) / paso() / dt;   // tarjetas por ms
+        vel = vel * 0.7 + inst * 0.3;                    // suavizado
+        tPrev = ahora; xPrev = e.clientX;
+      }
+      avisar(); colocar(frac);
     });
+
     function soltar() {
       if (x0 === null) return;
       x0 = null;
       stage.classList.remove('is-drag');
-      var destino = Math.round(activo + frac);
-      frac = 0;
-      if (destino !== activo) ir(destino); else colocar();
+      // si se quedo quieto antes de soltar, no hay impulso que arrastrar
+      if (performance.now() - tPrev > 90) vel = 0;
+      vel = Math.max(-0.02, Math.min(0.02, vel));
+      if (Math.abs(vel) > 0.0016) rodar();
+      else if (frac) asentar();
+      else colocar();
       setTimeout(function () { movido = false; }, 40);
     }
     stage.addEventListener('pointerup', function (e) {
@@ -713,7 +802,9 @@
      ------------------------------------------------------------------ */
   function initReveals() {
     if (!tieneGSAP || !window.ScrollTrigger) return;
-    $$('.sect__head, .figures__grid, .manifesto__sign, .book__form, .wa, .sound__aside, .agenda__list').forEach(function (el) {
+    var genericos = $$('.sect__head, .figures__grid, .manifesto__sign, .book__form, .wa, .sound__aside, .agenda__list')
+      .filter(function (el) { return !el.closest('#trayectoria'); });
+    genericos.forEach(function (el) {
       gsap.from(el, {
         y: 44, opacity: 0, duration: .9, ease: 'power3.out', immediateRender: false,
         scrollTrigger: { trigger: el, start: 'top 94%' }
@@ -726,6 +817,70 @@
         scrollTrigger: { trigger: '.book__title', start: 'top 92%' }
       });
     });
+  }
+
+  /* ------------------------------------------------------------------
+     QUIEN ES: entradas en 3D movidas por el scroll
+     ------------------------------------------------------------------ */
+  function initBio() {
+    var sec = $('#trayectoria');
+    if (!sec || !tieneGSAP || !window.ScrollTrigger || !suave) return;
+
+    // En tactil se baja la profundidad: el giro se mantiene, el
+    // desplazamiento en Z se recorta para no cargar la composicion.
+    var p = tactil ? 0.5 : 1;
+
+    // Cabecera: se levanta desde el suelo al entrar.
+    var cab = $('.sect__head', sec);
+    if (cab) {
+      gsap.fromTo(cab,
+        { rotationX: -72 * p, z: -340 * p, y: 64, opacity: 0, transformOrigin: '50% 100% -140px' },
+        { rotationX: 0, z: 0, y: 0, opacity: 1, duration: 1.15, ease: 'power3.out',
+          clearProps: 'transform', immediateRender: false,
+          scrollTrigger: { trigger: sec, start: 'top 78%' } });
+    }
+
+    // Parrafos: cada uno gira hacia su sitio mientras se baja. Al ir atados
+    // al scroll (scrub) el giro lo controla el dedo, no un temporizador.
+    $$('.bio__texto p', sec).forEach(function (el, i) {
+      gsap.fromTo(el,
+        { rotationX: -48 * p, rotationY: (i % 2 ? -7 : 7) * p, z: -260 * p, y: 54, opacity: 0,
+          transformOrigin: '50% 100%' },
+        { rotationX: 0, rotationY: 0, z: 0, y: 0, opacity: 1, ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top 97%', end: 'top 60%', scrub: 0.6 } });
+    });
+
+    // Rotulos de cada lista.
+    $$('.bio__rotulo', sec).forEach(function (el) {
+      gsap.fromTo(el,
+        { z: -160 * p, y: 26, opacity: 0, transformOrigin: '0% 50%' },
+        { z: 0, y: 0, opacity: 1, ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top 99%', end: 'top 78%', scrub: 0.4 } });
+    });
+
+    // Filas: entran como si estuvieran montadas en un cilindro que rueda.
+    $$('.bio__listas .track', sec).forEach(function (el) {
+      gsap.fromTo(el,
+        { rotationX: -64 * p, z: -280 * p, y: 42, opacity: 0, transformOrigin: '50% 50% -110px' },
+        { rotationX: 0, z: 0, y: 0, opacity: 1, ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top 99%', end: 'top 66%', scrub: 0.5 } });
+    });
+
+    // La linea de marcas gira sobre su propio eje vertical.
+    var marcas = $('.bio__marcas', sec);
+    if (marcas) {
+      gsap.fromTo(marcas,
+        { rotationY: 26 * p, z: -200 * p, opacity: 0, transformOrigin: '0% 50%' },
+        { rotationY: 0, z: 0, opacity: 1, ease: 'none',
+          scrollTrigger: { trigger: marcas, start: 'top 98%', end: 'top 72%', scrub: 0.5 } });
+    }
+
+    // Deriva lenta del bloque entero: da sensacion de camara, no de pagina.
+    if (!tactil) {
+      gsap.fromTo($('.bio__wrap', sec),
+        { rotationX: 3.2 }, { rotationX: -3.2, ease: 'none',
+          scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: 1.1 } });
+    }
   }
 
   /* ------------------------------------------------------------------
@@ -947,6 +1102,7 @@
     initBanda();
     initGaleria();
     initFondoClaro();
+    initBio();
     initReveals();
     initNav(lenis);
     initCursor();
@@ -971,7 +1127,8 @@
       try { ScrollTrigger.normalizeScroll(true); } catch (e) {}
     }
 
-    initLoader(function () {
+    initLoader(function (conSonido) {
+      sonidoOk = !!conSonido;
       heroIn();
       initHeroVideo();
       if (window.ScrollTrigger) {
@@ -994,6 +1151,12 @@
         var cp = getComputedStyle(el).clipPath;
         if (cp && cp.indexOf('100%') >= 0) gsap.set(el, { clipPath: 'none' });
       });
+      $$('#trayectoria .sect__head, #trayectoria .bio__texto p, #trayectoria .track, #trayectoria .bio__rotulo')
+        .forEach(function (el) {
+          if (parseFloat(getComputedStyle(el).opacity) < .05) {
+            gsap.set(el, { opacity: 1, x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0 });
+          }
+        });
     }
     var anchoPrevio = window.innerWidth;
     window.addEventListener('resize', function () {

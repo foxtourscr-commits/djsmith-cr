@@ -497,6 +497,15 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 .bio__listas .track__name{ font-size:clamp(19px,2.1vw,30px) }
 @media (min-width:1000px){ .bio__wrap{ grid-template-columns:1fr 1.15fr } }
 
+/* Profundidad para las entradas en 3D. La perspectiva vive en la seccion y
+   baja a los nietos con preserve-3d; sin eso los giros se ven planos. */
+.bio{ perspective:1400px; perspective-origin:50% 42% }
+.bio .sect__head,
+.bio__wrap, .bio__texto, .bio__listas,
+.bio__listas .sound__list{ transform-style:preserve-3d }
+.bio .sect__head, .bio__texto p, .bio__rotulo,
+.bio__listas .track{ backface-visibility:hidden }
+
 /* =====================  AGENDA  ===================== */
 .agenda{ background:var(--negro); padding:clamp(50px,7vw,100px) 0; position:relative; z-index:3 }
 .agenda__list{ width:var(--ancho); margin:0 auto; border-top:var(--borde) }
