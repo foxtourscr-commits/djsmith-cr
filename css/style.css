@@ -541,6 +541,10 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
 }
 .show__flyer:hover img{ filter:none; transform:scale(1.05) }
 .show__flyer--vacio{ display:none }
+/* Si alguna fecha trae flyer, las demas reservan el hueco para que las
+   fechas queden alineadas en columna. Si ninguna lo trae, no aparece. */
+.agenda__list:has(.show--flyer) .show{ grid-template-columns:auto auto 1fr auto }
+.agenda__list:has(.show--flyer) .show__flyer--vacio{ display:block; visibility:hidden }
 .show__tix{
   font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
   background:var(--acido); color:var(--negro); padding:8px 14px; white-space:nowrap;
@@ -560,6 +564,9 @@ h1,h2,h3{ margin:0; font-family:var(--tipo-titulo); font-weight:400; letter-spac
   .show--flyer .show__date{ grid-area:fecha }
   .show--flyer .show__venue{ grid-area:lugar }
   .show--flyer .show__tag, .show--flyer .show__tix{ grid-area:cola }
+  /* en movil el hueco vacio sobra: ocupa ancho sin mostrar nada */
+  .agenda__list:has(.show--flyer) .show{ grid-template-columns:1fr }
+  .agenda__list:has(.show--flyer) .show__flyer--vacio{ display:none }
 }
 
 .agenda__empty{ width:var(--ancho); margin:0 auto; padding:clamp(28px,4vw,52px) 0; text-align:center }
