@@ -148,6 +148,18 @@
       <input id="clave" type="password" autocomplete="current-password" required>
     </div>
     <button class="btn" type="submit" id="btnEntrar">Entrar</button>
+    <button class="btn btn--linea" type="button" id="btnOlvide" style="margin-left:8px">Olvidé la clave</button>
+  </form>
+
+  <form id="formClave" class="oculto" style="margin-top:26px;padding-top:22px;border-top:var(--linea)">
+    <h2 style="font-size:19px;margin-bottom:6px">Clave nueva</h2>
+    <p style="color:var(--gris);font-size:13px;margin:0 0 18px">Elegí la contraseña con la que vas a entrar de ahora en adelante.</p>
+    <div class="campo">
+      <label for="claveNueva">Contraseña nueva</label>
+      <input id="claveNueva" type="password" autocomplete="new-password" minlength="8" required>
+      <p class="nota">Mínimo 8 caracteres.</p>
+    </div>
+    <button class="btn" type="submit" id="btnClave">Guardar contraseña</button>
   </form>
 </section>
 
@@ -299,6 +311,51 @@
 
   $('#btnSalir').addEventListener('click', function () {
     sb.auth.signOut().then(mostrarEntrar);
+  });
+
+  /* ---------------- recuperar la clave ---------------- */
+  // Asi nadie tiene que mandar una contrasena por mensaje: el correo
+  // llega a su bandeja y la clave la elige el.
+  $('#btnOlvide').addEventListener('click', function () {
+    var correo = $('#correo').value.trim();
+    if (!correo) { aviso($('#avisoEntrar'), 'Escribí primero tu correo arriba.'); $('#correo').focus(); return; }
+    var b = $('#btnOlvide');
+    b.disabled = true; b.textContent = 'Enviando…';
+    sb.auth.resetPasswordForEmail(correo, { redirectTo: location.origin + '/panel' })
+      .then(function (r) {
+        b.disabled = false; b.textContent = 'Olvidé la clave';
+        aviso($('#avisoEntrar'), r.error
+          ? 'No se pudo enviar: ' + r.error.message
+          : 'Te mandamos un correo a ' + correo + '. Abrí el enlace y elegí tu clave.', !r.error);
+      });
+  });
+
+  // Al volver desde el enlace del correo, Supabase deja una sesion de
+  // recuperacion: ahi mostramos el formulario de clave nueva.
+  sb.auth.onAuthStateChange(function (evento) {
+    if (evento === 'PASSWORD_RECOVERY') {
+      $('#pantallaPanel').classList.add('oculto');
+      $('#pantallaEntrar').classList.remove('oculto');
+      $('#formEntrar').classList.add('oculto');
+      $('#formClave').classList.remove('oculto');
+      aviso($('#avisoEntrar'), '');
+      $('#claveNueva').focus();
+    }
+  });
+
+  $('#formClave').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('#btnClave');
+    b.disabled = true; b.textContent = 'Guardando…';
+    sb.auth.updateUser({ password: $('#claveNueva').value }).then(function (r) {
+      b.disabled = false; b.textContent = 'Guardar contraseña';
+      if (r.error) { aviso($('#avisoEntrar'), 'No se pudo cambiar: ' + r.error.message); return; }
+      $('#formClave').classList.add('oculto');
+      $('#formEntrar').classList.remove('oculto');
+      sb.auth.getSession().then(function (q) {
+        if (q.data && q.data.session) mostrarPanel(q.data.session);
+      });
+    });
   });
 
   /* ---------------- pestanas ---------------- */
